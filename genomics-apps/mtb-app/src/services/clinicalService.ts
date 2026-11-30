@@ -1,4 +1,5 @@
-import { Bundle, FhirResource, Patient } from '@/types/fhir';
+import { Bundle, FhirResource, Observation, Patient } from '@/types/fhir';
+import { isOncogenicityPredictionObservation } from '@/types/oncogenicity';
 
 // Clinical data (mCODE and anything else) lives on a separate FHIR server from the genomic data
 export const CLINICAL_FHIR_BASE_URL = 'https://hapi.fhir.org/baseR4';
@@ -51,8 +52,11 @@ async function loadClinicalRecord(mrn: string): Promise<ClinicalRecord | null> {
 
   const patient = patients[0];
   const everything = await fetchAllPages(`${CLINICAL_FHIR_BASE_URL}/Patient/${patient.id}/$everything`);
-  // $everything can return the same resource on more than one page
-  const unique = new Map(everything.map((resource) => [`${resource.resourceType}/${resource.id}`, resource]));
+  // $everything can return the same resource on more than one page. Stored oncogenicity predictions are the
+  // Genomics Explorer's working data, not part of the clinical record, so no reader of the record sees them.
+  const unique = new Map(everything
+    .filter((resource) => !isOncogenicityPredictionObservation(resource as Observation))
+    .map((resource) => [`${resource.resourceType}/${resource.id}`, resource]));
   return { mrn, patient, resources: [...unique.values()] };
 }
 

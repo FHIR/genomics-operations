@@ -23,12 +23,14 @@ import {
   getGaugeImagePath,
   getGaugeKindForScore,
   getObservationCaveat,
+  hasRetrievalErrors,
   ONCOGENICITY_RETRY_DELAYS_MS,
   ONCOGENICITY_SLOW_REQUEST_MS,
   OncogenicityPredictionResult,
   runWithRetries,
 } from '@/types/oncogenicity';
 import { useHasElapsed } from '@/lib/useHasElapsed';
+import { getPredictionStore, lookupStoredPrediction, savePrediction } from '@/services/oncogenicityStore';
 import _ from 'lodash';
 
 type SortDirection = 'asc' | 'desc';
@@ -91,6 +93,8 @@ interface ResultsTableProps {
   results: Variant[];
   // Whether a search has run for this patient, for the empty-state message
   hasSearched: boolean;
+  // The patient's MRN; their oncogenicity predictions are stored in their clinical record, if they have one
+  mrn: string;
   predictorTumorType?: string;
   onToggleFilters: () => void;
   hasActiveFilters: boolean;
@@ -157,6 +161,13 @@ async function getResponseErrorMessage(response: Response, fallbackMessage: stri
 
 // Flat outline buttons for the results toolbar; the dark primary style is kept for Search
 const TOOLBAR_BUTTON_CLASSES = 'inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2';
+
+// A scored prediction with evidence that couldn't be retrieved; thrown so it's retried, and shown if retries don't help
+class IncompletePredictionError extends Error {
+  constructor(readonly observation: NonNullable<OncogenicityPredictionResult['observation']>, readonly score: number) {
+    super('Some evidence couldn\'t be retrieved');
+  }
+}
 
 function getOncogenicityKey(variant: Variant) {
   return variant.id ?? variant.variant;
@@ -253,6 +264,7 @@ function getMinimumColumnWidth(columnId: ColumnId) {
 export default function ResultsTable({
   results,
   hasSearched,
+  mrn,
   predictorTumorType,
   onToggleFilters,
   hasActiveFilters,
@@ -663,6 +675,7 @@ export default function ResultsTable({
       }
     };
     const key = getOncogenicityKey(variant);
+    const tumorType = predictorTumorType;
 
     if (oncogenicityResults[key]?.status === 'loading') {
       return;
@@ -680,6 +693,31 @@ export default function ResultsTable({
       },
     }));
 
+    const showPrediction = (observation: NonNullable<OncogenicityPredictionResult['observation']>, score: number, incomplete: boolean) => {
+      setResultsIfCurrent((currentResults) => ({
+        ...currentResults,
+        [key]: {
+          key,
+          variant: variant.variant,
+          status: 'ready',
+          gauge: getGaugeKindForScore(score),
+          score,
+          interpretation: getConceptDisplayText(observation.interpretation),
+          observation,
+          incomplete,
+          evidenceStatus: 'idle',
+        },
+      }));
+    };
+
+    // A prediction already stored in the patient's record is shown without calling the predictor
+    const store = await getPredictionStore(mrn);
+    const stored = store ? await lookupStoredPrediction(store, variant.variant, tumorType) : null;
+    if (stored && typeof stored.valueInteger === 'number') {
+      showPrediction(stored, stored.valueInteger, false);
+      return;
+    }
+
     const requestPrediction = async () => {
       const response = await fetch('/api/oncogenicity/predict', {
         method: 'POST',
@@ -688,7 +726,7 @@ export default function ResultsTable({
         },
         body: JSON.stringify({
           variant: variant.variant,
-          tumorType: predictorTumorType,
+          tumorType,
         }),
       });
 
@@ -702,17 +740,22 @@ export default function ResultsTable({
       const score = Number.isFinite(normalizedScore) ? normalizedScore : undefined;
 
       // A response without a score is treated as a failure; the predictor's annotation step fails intermittently
-      if (score === undefined) {
+      if (!payload.observation || score === undefined) {
         throw new Error(
           getConceptNarrativeText(payload.observation?.dataAbsentReason) ?? 'Prediction did not return a score'
         );
       }
 
-      return { payload, score };
+      // A score computed without some of the evidence (e.g. VEP failed) is retried like a missing score
+      if (hasRetrievalErrors(payload.observation)) {
+        throw new IncompletePredictionError(payload.observation, score);
+      }
+
+      return { observation: payload.observation, score };
     };
 
     try {
-      const { payload, score } = await runWithRetries(requestPrediction, (retryAttempt, error) => {
+      const { observation, score } = await runWithRetries(requestPrediction, (retryAttempt, error) => {
         setResultsIfCurrent((currentResults) => ({
           ...currentResults,
           [key]: {
@@ -723,20 +766,18 @@ export default function ResultsTable({
         }));
       });
 
-      setResultsIfCurrent((currentResults) => ({
-        ...currentResults,
-        [key]: {
-          key,
-          variant: variant.variant,
-          status: 'ready',
-          gauge: getGaugeKindForScore(score),
-          score,
-          interpretation: getConceptDisplayText(payload.observation?.interpretation),
-          observation: payload.observation,
-          evidenceStatus: 'idle',
-        },
-      }));
+      showPrediction(observation, score, false);
+      // Only a complete prediction is stored; it doesn't wait on the save
+      if (store) {
+        void savePrediction(store, variant.variant, tumorType, observation);
+      }
     } catch (error) {
+      // Still incomplete after the retries: shown, flagged, and not stored
+      if (error instanceof IncompletePredictionError) {
+        showPrediction(error.observation, error.score, true);
+        return;
+      }
+
       setResultsIfCurrent((currentResults) => ({
         ...currentResults,
         [key]: {
@@ -1159,6 +1200,15 @@ export default function ResultsTable({
                 </div>
               </dl>
             </div>
+
+            {selectedOncogenicityResult.incomplete && (
+              <section className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-amber-900">Incomplete</h3>
+                <p className="mt-2 text-sm text-amber-900">
+                  Some evidence couldn&apos;t be retrieved, so the score may be too low. It isn&apos;t kept; use Retry under the gauge in the table to compute it again.
+                </p>
+              </section>
+            )}
 
             <section className="mb-6">
               <h3 className="text-lg font-semibold text-gray-900">Evidence contributing to prediction</h3>

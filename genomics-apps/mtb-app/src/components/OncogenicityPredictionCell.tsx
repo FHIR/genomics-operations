@@ -86,7 +86,7 @@ export default function OncogenicityPredictionCell({
         );
     }
 
-    return (
+    const gauge = (
         <button
             type="button"
             onClick={() => onOpenDetails(variant)}
@@ -100,5 +100,31 @@ export default function OncogenicityPredictionCell({
                 className="h-auto w-32"
             />
         </button>
+    );
+
+    if (!result.incomplete) {
+        return gauge;
+    }
+
+    // Some evidence couldn't be retrieved, so the score may be too low; offer to compute it again
+    return (
+        <div className="flex flex-col items-start gap-2">
+            {gauge}
+            <div className="flex items-center gap-2">
+                <span
+                    className="cursor-help text-xs font-semibold text-amber-700"
+                    title="Some evidence couldn't be retrieved, so the score may be too low"
+                >
+                    Incomplete
+                </span>
+                <button
+                    type="button"
+                    onClick={() => onComputePrediction(variant)}
+                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+                >
+                    Retry
+                </button>
+            </div>
+        </div>
     );
 }

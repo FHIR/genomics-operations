@@ -1,4 +1,5 @@
 export type FhirCoding = {
+    system?: string;
     display?: string;
     text?: string;
     code?: string;
@@ -19,10 +20,20 @@ export type FhirObservationComponent = {
     };
     valueInteger?: number;
     interpretation?: FhirCodeableConcept | FhirCodeableConcept[];
+    dataAbsentReason?: FhirCodeableConcept;
+};
+
+export type FhirExtension = {
+    url: string;
+    valueString?: string;
 };
 
 export type FhirObservation = {
     resourceType?: string;
+    id?: string;
+    code?: FhirCodeableConcept;
+    subject?: { reference?: string };
+    extension?: FhirExtension[];
     valueInteger?: number;
     interpretation?: FhirCodeableConcept | FhirCodeableConcept[];
     note?: FhirAnnotation[];
@@ -51,6 +62,8 @@ export interface OncogenicityPredictionResult {
     score?: number;
     interpretation?: string;
     observation?: FhirObservation;
+    // Some evidence couldn't be retrieved (a component with data-absent reason "error"), so the score may be too low
+    incomplete?: boolean;
     errorMessage?: string;
     evidenceStatus: OncogenicityEvidenceStatus;
     evidenceStartedAt?: number;
@@ -109,6 +122,21 @@ export function getConceptNarrativeText(concept?: FhirCodeableConcept | FhirCode
 
     const firstCoding = resolvedConcept.coding?.[0];
     return resolvedConcept.text || firstCoding?.text || firstCoding?.display;
+}
+
+// The code the predictor puts on every prediction Observation; it's how stored predictions are recognized
+export const ONCOGENICITY_PREDICTION_CODE_SYSTEM = 'https://oncogenicity-predictor.example/fhir/CodeSystem/temp-codes';
+export const ONCOGENICITY_PREDICTION_CODE = 'oncogenicity-prediction';
+
+export function isOncogenicityPredictionObservation(resource: { resourceType?: string; code?: FhirCodeableConcept }) {
+    return resource.resourceType === 'Observation'
+        && (resource.code?.coding ?? []).some((coding) => coding.system === ONCOGENICITY_PREDICTION_CODE_SYSTEM && coding.code === ONCOGENICITY_PREDICTION_CODE);
+}
+
+// A component whose evidence couldn't be retrieved (e.g. VEP failed), as opposed to evidence that doesn't exist for
+// the variant ("unknown", "unsupported"). The predictor still scores what it could evaluate.
+export function hasRetrievalErrors(observation?: FhirObservation) {
+    return (observation?.component ?? []).some((component) => component.dataAbsentReason?.coding?.some((coding) => coding.code === 'error'));
 }
 
 export function getObservationCaveat(observation?: FhirObservation) {

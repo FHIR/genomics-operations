@@ -943,6 +943,7 @@ export default function Home() {
             <ResultsTable
               results={filteredResults}
               hasSearched={Object.keys(searchStatus).length > 0}
+              mrn={subjectId}
               predictorTumorType={caseDx?.predictorTumorType}
               onToggleFilters={() => setIsFilterOpen(!isFilterOpen)}
               hasActiveFilters={hasActiveFilters}

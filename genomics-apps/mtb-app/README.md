@@ -24,11 +24,12 @@ A web application that helps clinicians and researchers prepare a patient for a 
 The app is built around a typical MTB workflow: a patient's case, including tumor genomic profiling, is presented, and the board reviews the findings, their therapeutic and diagnostic implications, and the treatment options.
 
 * **Patient banner:** choose a patient by MRN. The banner shows name, age, sex, latest stage, ECOG, disease status and any study enrollment, and the Dx (set from the patient's recorded primary cancer, which can be overridden with a generic tumor type).
-* **Four tabs:**
+* **Five tabs:**
   * **Case Summary:** the clinical record from the FHIR server, including the **Reported variants** card: the variants and therapeutic implications from the lab's genetic reports.
   * **Genomics Explorer:** read-only search of the patient's complete genomic data set by gene symbol or genomic range, with presets, actionability filters, co-occurring variants, pathway diagrams and oncogenicity prediction. Reported variants are layered into the results.
   * **Imaging:** the patient's radiology and pathology slide studies, viewed in the NCI Imaging Data Commons viewer embedded in the tab.
   * **AI Synthesis:** a case synthesis for the tumor board (pre-generated for the demo patients).
+  * **Games:** three short games with a cancer genetics theme. They don't need a patient.
 * **Links:** the URL names the patient and tab, e.g. [`?mrn=TCGA-DD-A1EH&tab=synthesis`](https://mtb-app-elimu1.vercel.app/?mrn=TCGA-DD-A1EH&tab=synthesis), so a view can be shared or bookmarked.
 
 The Case Summary shows what the lab chose to report, as of the report date; the Genomics Explorer shows the complete data set with current annotations. A variant in the Explorer that isn't on the report is expected, not an error.
@@ -47,18 +48,19 @@ The Case Summary shows what the lab chose to report, as of the report date; the 
 * **Advanced Filtering**: Sidebar actionability, evidence levels, medications, implications, and molecular consequences
 * **Real-time Results**: Incremental loading with search status indicators and cancellation support
 * **Comprehensive Data Display**: Therapeutic implications with evidence levels and medications, diagnostic implications with clinical significance, molecular consequences and variant impact, per-variant oncogenicity prediction for simple variants, and ClinVar integration with star ratings
-* **Ephemeral Oncogenicity Results**: Computed oncogenicity predictions remain visible only in the current page view and are cleared on a full page reload or in a new tab (a reload restores the patient and tab from the URL, but not the predictions)
+* **Stored Oncogenicity Results**: for a patient with clinical data, a computed oncogenicity prediction is saved in their clinical record and reused the next time, so the predictor is called only when nothing is stored. Stored predictions don't appear in the Case Summary. For a patient with genomic data only, predictions are computed each time
 * **Co-occurring Variants**: Flags CIViC molecular profiles (AND combinations of variants) when the patient has every component variant, shown as a collapsible box at the top of the Tx Implications cell
 * **Pathway Diagrams**: Select variants and view them on the 10 TCGA oncogenic signaling pathways (Sanchez-Vega et al., *Cell* 2018), with oncogenes in pink, tumor suppressor genes in blue, the patient's variants outlined, and co-occurring variants connected
 * **AI Synthesis**: a tumor-board brief per patient (reason for visit, case summary, genomic findings, cancer drivers, information gaps, ranked treatment options with trials, emerging evidence, references), with a linked table of contents. Pre-generated for the demo; see `public/data/synthesis/README.md` for how they're written
-* **Shareable Links**: the URL carries the patient and tab (`?mrn=<MRN>&tab=summary|genomic|imaging|synthesis`) and is kept current as you navigate, so the address bar can be copied to share a view; Back and Forward move between views. On the AI Synthesis tab a `#section` (e.g. `#treatment-options`) opens the synthesis at that section. Genomics Explorer searches, filters and selections aren't in the link
+* **Games**: Mutation Hunter (compare a coding sequence with the reference and name the variant type), Target Match (a memory game pairing genomic alterations with approved targeted therapies) and Clone Control (dose weekly treatment to keep a simulated tumor in check while resistant clones emerge). Best scores are kept in the browser's local storage. For fun and learning, not clinical guidance
+* **Shareable Links**: the URL carries the patient and tab (`?mrn=<MRN>&tab=summary|genomic|imaging|synthesis|games`) and is kept current as you navigate, so the address bar can be copied to share a view; Back and Forward move between views. On the AI Synthesis tab a `#section` (e.g. `#treatment-options`) opens the synthesis at that section. Genomics Explorer searches, filters and selections aren't in the link
 * **User Experience**: Responsive design optimized for clinical workflows, tooltips and help text for complex terminology, and an in-app How to Use guide
 
 ---
 
 ## Data Sources
 
-* **Clinical data:** a FHIR R4 server (currently `https://hapi.fhir.org/baseR4`). Patients are found by MRN (`Patient.identifier` with system `http://elimu.io/fhir/mrn`) and loaded with `Patient/$everything`. The demo patients' mCODE transaction bundles, and the guide to creating new cases, are in `clinical-data/` (see `clinical-data/README.md`).
+* **Clinical data:** a FHIR R4 server (currently `https://hapi.fhir.org/baseR4`). Patients are found by MRN (`Patient.identifier` with system `http://elimu.io/fhir/mrn`) and loaded with `Patient/$everything`. The app also **writes** to this server: it stores oncogenicity predictions as Observations in the patient's record (code `https://oncogenicity-predictor.example/fhir/CodeSystem/temp-codes#oncogenicity-prediction`, ids `mtb-<mrn>-onco-<hash>`), which are filtered out when the record is loaded. The demo patients' mCODE transaction bundles, and the guide to creating new cases, are in `clinical-data/` (see `clinical-data/README.md`).
 * **Genomic data:** the Genomics Operations reference server (`https://fhir-gen-ops.herokuapp.com`): subject operations for variants, structural variants, molecular consequences and Tx/Dx implications, with the patient's MRN as subject. For layering reported variants, the app also calls the server's `utilities` for the few reported variants that need it: `normalize-variant` (a reported variant's SPDI in each genome build) and `get-feature-coordinates` (a gene's or transcript's range), cached for the session.
 * **Images:** the [NCI Imaging Data Commons](https://portal.imaging.datacommons.cancer.gov/) (IDC). The clinical record's ImagingStudy resources carry the DICOM study and series UIDs and an Endpoint pointing at IDC's DICOMweb service; the app builds the IDC viewer URL from those UIDs and embeds the viewer. For a slide study it asks that DICOMweb service for the slide names (one lookup per study, cached for the session) to open the FFPE diagnostic slide. IDC's TCGA images are CC BY 3.0. IDC also publishes AI-derived overlays (CC BY 4.0) for many studies, which its viewers offer.
 * **Knowledge files** in `public/data/`: preset gene lists, the Dx crosswalk, the cancer-type codes for each tumor type, the CIViC co-occurrence knowledge base, the pathway diagrams, the OncoKB cancer gene list, and the pre-generated syntheses.
@@ -90,6 +92,7 @@ src/
 │   ├── caseSummary/        # Case Summary sections, incl. ReportedVariantsSection.tsx
 │   ├── imaging/            # Imaging tab: image list and embedded IDC viewer
 │   ├── SynthesisView.tsx   # AI Synthesis tab (Markdown rendering, table of contents)
+│   ├── games/              # Games tab: Mutation Hunter, Target Match, Clone Control
 │   ├── sidebar/            # Filter sidebar components
 │   ├── ResultsTable.tsx    # Main results display
 │   ├── resultsTableColumns.ts  # Table column information
@@ -112,6 +115,7 @@ src/
 │   ├── cooccurrenceService.ts   # CIViC co-occurrence knowledge base and matching
 │   ├── pathwayService.ts        # Pathway diagram loading
 │   ├── idcService.ts            # Finds a slide study's FFPE diagnostic slide in the Imaging Data Commons
+│   ├── oncogenicityStore.ts     # Stores and looks up oncogenicity predictions in the clinical record
 │   └── synthesisService.ts      # Loads a patient's synthesis
 ├── lib/                    # Shared logic: case summary, reported variants and layering, treatment timeline, image catalog, display labels
 ├── types/                  # TypeScript type definitions
@@ -130,7 +134,8 @@ public/data/
 clinical-data/                  # Demo patients' mCODE bundles and build scripts; README on creating new cases
 
 scripts/
-└── build_civic_cooccurrence_kb.py  # Rebuilds CIViC_Cooccurrence_KB.csv from the CIViC API
+├── build_civic_cooccurrence_kb.py  # Rebuilds CIViC_Cooccurrence_KB.csv from the CIViC API
+└── clear_oncogenicity_predictions.py  # Deletes stored oncogenicity predictions from the clinical server
 ```
 
 ---
@@ -182,12 +187,24 @@ The 10 pathway diagrams are stored as JSON in `public/data/pathways/` (see the R
 The `Oncogenicity Prediction` column is available for simple variants only.
 
 1. Click `Compute prediction` on an SNV, MNV, or InDel row.
-2. The app converts the displayed SPDI-style variant into HGVS and requests an oncogenicity prediction.
+2. If the patient's clinical record already holds a prediction for this variant and tumor type, it's shown. Otherwise the app sends the variant (SPDI) and the Dx's tumor type to the oncogenicity predictor.
 3. The table cell updates to a color-coded gauge based on the returned numeric score.
-4. Click the gauge to open a detailed modal showing the overall score, overall interpretation, HGVS variant, original SPDI, evidence-line scoring, and caveats.
+4. Click the gauge to open a detailed modal showing the overall score, overall interpretation, submitted variant, evidence-line scoring, and caveats.
 5. Use `View extended evidence details` in the modal to fetch the detailed evidence payload on demand.
 
-Structural variants do not currently support oncogenicity prediction. Computed predictions are stored only in the current page view and are cleared on a full page reload or when the app is opened in a new tab.
+Structural variants do not currently support oncogenicity prediction.
+
+**Stored predictions.** For a patient with clinical data, a newly computed prediction is saved in their clinical record in the background (`services/oncogenicityStore.ts`), keyed by patient, variant and tumor type, and is reused from then on. A prediction with evidence that couldn't be retrieved (an evidence line with data-absent reason `error`, e.g. when VEP fails) is retried automatically; if it's still incomplete, it's shown marked Incomplete and isn't stored. Stored predictions are kept out of the Case Summary and every other view of the clinical record. Patients with genomic data only have no clinical record, so their predictions are computed each time.
+
+**Clearing stored predictions.** Stored predictions never expire. The predictor's results can change with a new release, a refresh of its knowledge files, or changes in the live sources it queries (VEP, ClinVar and others), none of which the app can detect. To have predictions recomputed against current knowledge, delete them with `scripts/clear_oncogenicity_predictions.py` (Python standard library only); each is recomputed the next time it's viewed:
+
+```
+python scripts/clear_oncogenicity_predictions.py --dry-run      # list what would be deleted
+python scripts/clear_oncogenicity_predictions.py --mrn L2345    # one patient
+python scripts/clear_oncogenicity_predictions.py                # every patient
+```
+
+It asks for confirmation before deleting. It deletes only Observations with the prediction code and an id of the app's form.
 
 ### Search Examples
 
@@ -222,6 +239,7 @@ Structural variants do not currently support oncogenicity prediction. Computed p
 * **PatientBanner**: MRN selection, clinical status and Dx
 * **CaseSummary / ReportedVariantsSection**: The clinical record and the lab's reported variants
 * **SynthesisView**: Renders a patient's synthesis
+* **GamesView**: The Games tab's game picker; each game is its own component in `components/games/`
 * **SearchForm**: Handles user input, preset search-term loading, and search execution
 * **ResultsTable**: Displays variants with expandable details
 * **FilterSidebar**: Advanced filtering interface, including actionability controls
@@ -237,6 +255,7 @@ The application uses a service layer pattern:
 * **variantService**: Core API communication
 * **reportedVariantLookupService**: Genomics server utility lookups for reported variants
 * **synthesisService**: Loads pre-generated syntheses
+* **oncogenicityStore**: Looks up and saves a patient's oncogenicity predictions in their clinical record
 * **cachedVariantService**: Caching layer for performance
 * **txService/dxService/mcService**: Specialized implication handlers
 * **cacheService**: Generic caching utilities
