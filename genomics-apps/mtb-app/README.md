@@ -48,7 +48,7 @@ The Case Summary shows what the lab chose to report, as of the report date; the 
 * **Advanced Filtering**: Sidebar actionability, evidence levels, medications, implications, and molecular consequences
 * **Real-time Results**: Incremental loading with search status indicators and cancellation support
 * **Comprehensive Data Display**: Therapeutic implications with evidence levels and medications, diagnostic implications with clinical significance, molecular consequences and variant impact, per-variant oncogenicity prediction for simple variants, and ClinVar integration with star ratings
-* **Stored Oncogenicity Results**: for a patient with clinical data, a computed oncogenicity prediction is saved in their clinical record and reused the next time, so the predictor is called only when nothing is stored. Stored predictions don't appear in the Case Summary. For a patient with genomic data only, predictions are computed each time
+* **Stored Oncogenicity Results**: for a patient with clinical data, a computed oncogenicity prediction is saved in their clinical record and reused the next time, so the predictor is called only when nothing is stored or a newer predictor version has been released since the stored prediction was made. Stored predictions don't appear in the Case Summary. For a patient with genomic data only, predictions are computed each time
 * **Co-occurring Variants**: Flags CIViC molecular profiles (AND combinations of variants) when the patient has every component variant, shown as a collapsible box at the top of the Tx Implications cell
 * **Pathway Diagrams**: Select variants and view them on the 10 TCGA oncogenic signaling pathways (Sanchez-Vega et al., *Cell* 2018), with oncogenes in pink, tumor suppressor genes in blue, the patient's variants outlined, and co-occurring variants connected
 * **AI Synthesis**: a tumor-board brief per patient (reason for visit, case summary, genomic findings, cancer drivers, information gaps, ranked treatment options with trials, emerging evidence, references), with a linked table of contents. Pre-generated for the demo; see `public/data/synthesis/README.md` for how they're written
@@ -63,7 +63,7 @@ The Case Summary shows what the lab chose to report, as of the report date; the 
 * **Clinical data:** a FHIR R4 server (currently `https://hapi.fhir.org/baseR4`). Patients are found by MRN (`Patient.identifier` with system `http://elimu.io/fhir/mrn`) and loaded with `Patient/$everything`. The app also **writes** to this server: it stores oncogenicity predictions as Observations in the patient's record (code `https://oncogenicity-predictor.example/fhir/CodeSystem/temp-codes#oncogenicity-prediction`, ids `mtb-<mrn>-onco-<hash>`), which are filtered out when the record is loaded. The demo patients' mCODE transaction bundles, and the guide to creating new cases, are in `clinical-data/` (see `clinical-data/README.md`).
 * **Genomic data:** the Genomics Operations reference server (`https://fhir-gen-ops.herokuapp.com`): subject operations for variants, structural variants, molecular consequences and Tx/Dx implications, with the patient's MRN as subject. For layering reported variants, the app also calls the server's `utilities` for the few reported variants that need it: `normalize-variant` (a reported variant's SPDI in each genome build) and `get-feature-coordinates` (a gene's or transcript's range), cached for the session.
 * **Images:** the [NCI Imaging Data Commons](https://portal.imaging.datacommons.cancer.gov/) (IDC). The clinical record's ImagingStudy resources carry the DICOM study and series UIDs and an Endpoint pointing at IDC's DICOMweb service; the app builds the IDC viewer URL from those UIDs and embeds the viewer. For a slide study it asks that DICOMweb service for the slide names (one lookup per study, cached for the session) to open the FFPE diagnostic slide. IDC's TCGA images are CC BY 3.0. IDC also publishes AI-derived overlays (CC BY 4.0) for many studies, which its viewers offer.
-* **Knowledge files** in `public/data/`: preset gene lists, the Dx crosswalk, the cancer-type codes for each tumor type, the CIViC co-occurrence knowledge base, the pathway diagrams, the OncoKB cancer gene list, and the pre-generated syntheses.
+* **Knowledge files** in `public/data/`: preset gene lists, the Dx crosswalk, the cancer-type codes for each tumor type, the CIViC co-occurrence knowledge base, the pathway diagrams, the OncoKB cancer gene list, and the pre-generated syntheses. The OncoKB list is the same file the oncogenicity predictor uses for gene roles, with its manifest (source, version, download date, checksum). When the predictor's monthly data refresh changes it, copy the predictor's `data/OncoKB_CancerGeneList.tsv` and `.manifest.json` here unchanged, so the two stay in step.
 
 ---
 
@@ -127,7 +127,8 @@ public/data/
 ├── MTB_TumorTypeCrosswalk.csv  # Recorded diagnosis (SNOMED CT) to tumor type (built by terminology/build_crosswalk.py)
 ├── MTB_TumorTypeImplicationCodes.csv  # Cancer-type codes (Disease Ontology, NCIt) that count as each tumor type
 ├── CIViC_Cooccurrence_KB.csv   # Co-occurrence profiles (built by scripts/build_civic_cooccurrence_kb.py)
-├── OncoKB_CancerGeneList.tsv   # OncoKB cancer gene list (used when writing syntheses)
+├── OncoKB_CancerGeneList.tsv   # OncoKB cancer gene list (used when writing syntheses); same file as the oncogenicity predictor's
+├── OncoKB_CancerGeneList.tsv.manifest.json  # Its source, version, download date and checksum
 ├── pathways/                   # 10 TCGA pathway diagrams (JSON)
 └── synthesis/                  # Pre-generated syntheses <MRN>.md, search logs, and the README on how they're written
 
@@ -187,20 +188,21 @@ The 10 pathway diagrams are stored as JSON in `public/data/pathways/` (see the R
 The `Oncogenicity Prediction` column is available for simple variants only.
 
 1. Click `Compute prediction` on an SNV, MNV, or InDel row.
-2. If the patient's clinical record already holds a prediction for this variant and tumor type, it's shown. Otherwise the app sends the variant (SPDI) and the Dx's tumor type to the oncogenicity predictor.
+2. If the patient's clinical record already holds a prediction for this variant and tumor type, it's shown, unless a newer predictor version has been released since it was made (see Stored predictions). Otherwise the app sends the variant (SPDI) and the Dx's tumor type to the oncogenicity predictor.
 3. The table cell updates to a color-coded gauge based on the returned numeric score.
-4. Click the gauge to open a detailed modal showing the overall score, overall interpretation, submitted variant, evidence-line scoring, and caveats.
+4. Click the gauge to open a detailed modal showing the predictor version that made the prediction, the overall score, overall interpretation, submitted variant, the tumor type (when one was sent), evidence-line scoring, and caveats.
 5. Use `View extended evidence details` in the modal to fetch the detailed evidence payload on demand.
 
 Structural variants do not currently support oncogenicity prediction.
 
-**Stored predictions.** For a patient with clinical data, a newly computed prediction is saved in their clinical record in the background (`services/oncogenicityStore.ts`), keyed by patient, variant and tumor type, and is reused from then on. A prediction with evidence that couldn't be retrieved (an evidence line with data-absent reason `error`, e.g. when VEP fails) is retried automatically; if it's still incomplete, it's shown marked Incomplete and isn't stored. Stored predictions are kept out of the Case Summary and every other view of the clinical record. Patients with genomic data only have no clinical record, so their predictions are computed each time.
+**Stored predictions.** For a patient with clinical data, a newly computed prediction is saved in their clinical record in the background (`services/oncogenicityStore.ts`), keyed by patient, variant and tumor type, and is reused from then on. When it looks up a stored prediction, the app also gets the predictor's released version (through `/api/oncogenicity/version`). It reads it from `app/version.py` in the predictor's public GitHub repository rather than from the predictor server, so there's no wait on the server's cold start; the app's server keeps it for 10 minutes. Render deploys the predictor from `main`, so this is the deployed version. A stored prediction whose major.minor version (from `Observation.method.coding[0].version`; predictions without one are v1) is older than the released version is computed again like a new one, and the new prediction replaces it. Major releases can change scores, and so can minor ones, which include the predictor's curated-data refreshes; patch releases don't. If the version can't be found out, the stored prediction is shown. A prediction with evidence that couldn't be retrieved (an evidence line with data-absent reason `error`, e.g. when VEP fails) is retried automatically; if it's still incomplete, it's shown marked Incomplete and isn't stored. Stored predictions are kept out of the Case Summary and every other view of the clinical record. Patients with genomic data only have no clinical record, so their predictions are computed each time.
 
-**Clearing stored predictions.** Stored predictions never expire. The predictor's results can change with a new release, a refresh of its knowledge files, or changes in the live sources it queries (VEP, ClinVar and others), none of which the app can detect. To have predictions recomputed against current knowledge, delete them with `scripts/clear_oncogenicity_predictions.py` (Python standard library only); each is recomputed the next time it's viewed:
+**Clearing stored predictions.** A predictor release needs no clearing: out-of-date predictions are computed again the next time someone computes them. Within one version, results can still change with the live sources the predictor queries (VEP, ClinVar and others), which the app can't detect. To have predictions recomputed against current knowledge, or to tidy up predictions from older versions, delete them with `scripts/clear_oncogenicity_predictions.py` (Python standard library only); each is recomputed the next time it's viewed:
 
 ```
 python scripts/clear_oncogenicity_predictions.py --dry-run      # list what would be deleted
 python scripts/clear_oncogenicity_predictions.py --mrn L2345    # one patient
+python scripts/clear_oncogenicity_predictions.py --older-than 2.0   # predictions from before version 2.0
 python scripts/clear_oncogenicity_predictions.py                # every patient
 ```
 

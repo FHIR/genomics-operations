@@ -1,0 +1,18 @@
+{
+  "source": "OncoKB Cancer Gene List",
+  "sourceUrl": "https://www.oncokb.org/api/v1/utils/cancerGeneList.txt",
+  "snapshotDate": "2026-12-04",
+  "sourceVersion": "v7.8",
+  "sourceVersionDate": "11/25/2026",
+  "sha256": "1ebad9c9f4d60dac844014e3ff8e8e1374e8b6ccf47f45b37698cf5a33aab0f4",
+  "rows": 1247,
+  "geneTypeCounts": {
+    "(blank)": 203,
+    "INSUFFICIENT_EVIDENCE": 162,
+    "NEITHER": 22,
+    "ONCOGENE": 451,
+    "ONCOGENE_AND_TSG": 68,
+    "TSG": 341
+  },
+  "notes": "Stored unmodified. Used with permission from OncoKB. Design: docs/v2-design.md section 5.1."
+}

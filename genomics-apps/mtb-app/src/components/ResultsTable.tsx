@@ -23,14 +23,17 @@ import {
   getGaugeImagePath,
   getGaugeKindForScore,
   getObservationCaveat,
+  getPredictionTumorType,
+  getPredictorVersionLabel,
   hasRetrievalErrors,
+  isPredictionOutOfDate,
   ONCOGENICITY_RETRY_DELAYS_MS,
   ONCOGENICITY_SLOW_REQUEST_MS,
   OncogenicityPredictionResult,
   runWithRetries,
 } from '@/types/oncogenicity';
 import { useHasElapsed } from '@/lib/useHasElapsed';
-import { getPredictionStore, lookupStoredPrediction, savePrediction } from '@/services/oncogenicityStore';
+import { getPredictionStore, getReleasedPredictorVersion, lookupStoredPrediction, savePrediction } from '@/services/oncogenicityStore';
 import _ from 'lodash';
 
 type SortDirection = 'asc' | 'desc';
@@ -651,6 +654,7 @@ export default function ResultsTable({
   };
 
   const selectedOncogenicityResult = selectedOncogenicityKey ? oncogenicityResults[selectedOncogenicityKey] : undefined;
+  const selectedTumorType = getPredictionTumorType(selectedOncogenicityResult?.observation);
   const isEvidenceSlow = useHasElapsed(
     selectedOncogenicityResult?.evidenceStatus === 'loading' ? selectedOncogenicityResult.evidenceStartedAt : undefined,
     ONCOGENICITY_SLOW_REQUEST_MS,
@@ -710,13 +714,11 @@ export default function ResultsTable({
       }));
     };
 
-    // A prediction already stored in the patient's record is shown without calling the predictor
+    // The stored prediction and the predictor's released version are looked up together; neither calls the predictor
     const store = await getPredictionStore(mrn);
-    const stored = store ? await lookupStoredPrediction(store, variant.variant, tumorType) : null;
-    if (stored && typeof stored.valueInteger === 'number') {
-      showPrediction(stored, stored.valueInteger, false);
-      return;
-    }
+    const [stored, releasedVersion] = store
+      ? await Promise.all([lookupStoredPrediction(store, variant.variant, tumorType), getReleasedPredictorVersion()])
+      : [null, null];
 
     const requestPrediction = async () => {
       const response = await fetch('/api/oncogenicity/predict', {
@@ -753,6 +755,14 @@ export default function ResultsTable({
 
       return { observation: payload.observation, score };
     };
+
+    // A stored prediction is shown, unless a newer predictor version has been released since it was made. Then it's
+    // computed again like a new one, and the new prediction replaces it. If the version can't be found out, the
+    // stored prediction is shown.
+    if (stored && typeof stored.valueInteger === 'number' && !(releasedVersion && isPredictionOutOfDate(stored, releasedVersion))) {
+      showPrediction(stored, stored.valueInteger, false);
+      return;
+    }
 
     try {
       const { observation, score } = await runWithRetries(requestPrediction, (retryAttempt, error) => {
@@ -1155,7 +1165,7 @@ export default function ResultsTable({
                     rel="noreferrer"
                     className="font-medium text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-800"
                   >
-                    OncogenicityPredictor v1
+                    OncogenicityPredictor {getPredictorVersionLabel(selectedOncogenicityResult.observation)}
                   </a>
                   .
                 </p>
@@ -1198,6 +1208,12 @@ export default function ResultsTable({
                     {selectedOncogenicityResult.variant}
                   </dd>
                 </div>
+                {selectedTumorType && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Tumor type</dt>
+                    <dd className="mt-1 text-sm text-gray-700">{selectedTumorType}</dd>
+                  </div>
+                )}
               </dl>
             </div>
 

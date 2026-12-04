@@ -32,6 +32,10 @@ export type FhirObservation = {
     resourceType?: string;
     id?: string;
     code?: FhirCodeableConcept;
+    method?: {
+        coding?: (FhirCoding & { version?: string })[];
+        text?: string;
+    };
     subject?: { reference?: string };
     extension?: FhirExtension[];
     valueInteger?: number;
@@ -131,6 +135,36 @@ export const ONCOGENICITY_PREDICTION_CODE = 'oncogenicity-prediction';
 export function isOncogenicityPredictionObservation(resource: { resourceType?: string; code?: FhirCodeableConcept }) {
     return resource.resourceType === 'Observation'
         && (resource.code?.coding ?? []).some((coding) => coding.system === ONCOGENICITY_PREDICTION_CODE_SYSTEM && coding.code === ONCOGENICITY_PREDICTION_CODE);
+}
+
+// The predictor echoes the tumor type it was given on each prediction (absent when none was sent)
+export const TUMOR_TYPE_EXTENSION_URL = 'https://oncogenicity-predictor.example/fhir/StructureDefinition/tumor-type';
+
+export function getPredictionTumorType(observation?: FhirObservation) {
+    return observation?.extension?.find((extension) => extension.url === TUMOR_TYPE_EXTENSION_URL)?.valueString;
+}
+
+// The predictor version that made a prediction, from method.coding[0].version (never parsed from method.text).
+// Predictions from v1 have no method.coding, so a missing version means v1.
+export function getPredictorVersion(observation?: FhirObservation) {
+    return observation?.method?.coding?.[0]?.version;
+}
+
+export function getPredictorVersionLabel(observation?: FhirObservation) {
+    return `v${getPredictorVersion(observation) ?? '1'}`;
+}
+
+function majorMinor(version: string) {
+    const [major = '0', minor = '0'] = version.split('-')[0].split('.');
+    return [Number(major) || 0, Number(minor) || 0];
+}
+
+// A stored prediction is out of date when its major.minor version is older than the released predictor's. Major
+// releases can change scores, and so can minor ones (they include the curated-data refreshes); patches can't.
+export function isPredictionOutOfDate(observation: FhirObservation, releasedVersion: string) {
+    const [storedMajor, storedMinor] = majorMinor(getPredictorVersion(observation) ?? '1.0.0');
+    const [releasedMajor, releasedMinor] = majorMinor(releasedVersion);
+    return storedMajor < releasedMajor || (storedMajor === releasedMajor && storedMinor < releasedMinor);
 }
 
 // A component whose evidence couldn't be retrieved (e.g. VEP failed), as opposed to evidence that doesn't exist for

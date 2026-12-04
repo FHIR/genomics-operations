@@ -1,18 +1,36 @@
 import { CLINICAL_FHIR_BASE_URL, fetchClinicalRecord } from './clinicalService';
-import { FhirObservation, isOncogenicityPredictionObservation } from '@/types/oncogenicity';
+import { FhirObservation, TUMOR_TYPE_EXTENSION_URL, isOncogenicityPredictionObservation } from '@/types/oncogenicity';
 
 // Oncogenicity predictions are stored in the patient's clinical record, so a prediction is computed once and then
 // read back. Only patients with a clinical record get storage. One prediction per patient, variant and tumor type,
-// under a fixed id, so the lookup is a GET and the save a PUT. Stored predictions never expire; they are cleared by
-// hand with scripts/clear_oncogenicity_predictions.py.
+// under a fixed id, so the lookup is a GET and the save a PUT. A stored prediction is reused until a newer
+// major.minor version of the predictor is released (getReleasedPredictorVersion); the caller then recomputes it,
+// overwriting it. Stored predictions can also be cleared by hand with scripts/clear_oncogenicity_predictions.py.
 
 const SUBMITTED_VARIANT_EXTENSION_URL = 'https://oncogenicity-predictor.example/fhir/StructureDefinition/submitted-variant';
-export const TUMOR_TYPE_EXTENSION_URL = 'http://elimu.io/fhir/StructureDefinition/oncogenicity-tumor-type';
 
 // Where a patient's predictions are stored: their Patient id on the clinical server, and their MRN for the ids
 export interface PredictionStore {
   mrn: string;
   patientId: string;
+}
+
+/**
+ * The predictor's released version (from its public repository; see fetchReleasedPredictorVersion), or null when it
+ * can't be found out.
+ */
+export async function getReleasedPredictorVersion(): Promise<string | null> {
+  try {
+    const response = await fetch('/api/oncogenicity/version', { cache: 'no-store' });
+    const payload = await response.json() as { version?: string; error?: string };
+    if (!response.ok || !payload.version) {
+      throw new Error(payload.error ?? `HTTP ${response.status}`);
+    }
+    return payload.version;
+  } catch (error) {
+    console.warn("The oncogenicity predictor's version couldn't be found out; a stored prediction is shown as it is", error);
+    return null;
+  }
 }
 
 /**
@@ -92,10 +110,6 @@ export async function savePrediction(store: PredictionStore, variant: string, tu
       resourceType: 'Observation',
       id,
       subject: { reference: `Patient/${store.patientId}` },
-      extension: [
-        ...(observation.extension ?? []).filter((extension) => extension.url !== TUMOR_TYPE_EXTENSION_URL),
-        ...(tumorType ? [{ url: TUMOR_TYPE_EXTENSION_URL, valueString: tumorType }] : []),
-      ],
     };
     const response = await fetch(`${CLINICAL_FHIR_BASE_URL}/Observation/${id}`, {
       method: 'PUT',
