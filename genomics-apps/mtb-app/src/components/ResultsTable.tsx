@@ -35,6 +35,7 @@ import {
 import { useHasElapsed } from '@/lib/useHasElapsed';
 import { getPredictionStore, getReleasedPredictorVersion, lookupStoredPrediction, savePrediction } from '@/services/oncogenicityStore';
 import _ from 'lodash';
+import { TumorTypeCodeIndex } from '@/cancerFilter/tumorTypeCodes';
 
 type SortDirection = 'asc' | 'desc';
 
@@ -99,6 +100,9 @@ interface ResultsTableProps {
   // The patient's MRN; their oncogenicity predictions are stored in their clinical record, if they have one
   mrn: string;
   predictorTumorType?: string;
+  // The case's tumor type and the cancer-type codes that count for it, for ordering the Tx implications
+  tumorType?: string;
+  tumorTypeCodes?: TumorTypeCodeIndex;
   onToggleFilters: () => void;
   hasActiveFilters: boolean;
   enableCatVrsQueries: boolean;
@@ -269,6 +273,8 @@ export default function ResultsTable({
   hasSearched,
   mrn,
   predictorTumorType,
+  tumorType,
+  tumorTypeCodes,
   onToggleFilters,
   hasActiveFilters,
   enableCatVrsQueries,
@@ -429,6 +435,8 @@ export default function ResultsTable({
       <TxImplicationCell
         implications={implications}
         cooccurrences={variant.id ? cooccurrencesByVariant[variant.id] : undefined}
+        tumorType={tumorType}
+        tumorTypeCodes={tumorTypeCodes}
       />
     );
   };

@@ -945,6 +945,8 @@ export default function Home() {
               hasSearched={Object.keys(searchStatus).length > 0}
               mrn={subjectId}
               predictorTumorType={caseDx?.predictorTumorType}
+              tumorType={selectedCancerType}
+              tumorTypeCodes={tumorTypeCodes}
               onToggleFilters={() => setIsFilterOpen(!isFilterOpen)}
               hasActiveFilters={hasActiveFilters}
               enableCatVrsQueries={enableCatVrsQueries}
@@ -966,6 +968,8 @@ export default function Home() {
                 cooccurrenceMatches={selectedCooccurrenceMatches}
                 cooccurrencesByVariant={cooccurrencesByVariant}
                 onShowInResults={showInResults}
+                tumorType={selectedCancerType}
+                tumorTypeCodes={tumorTypeCodes}
               />
             </div>
           )}

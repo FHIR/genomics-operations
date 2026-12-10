@@ -1,12 +1,19 @@
-import { useState } from 'react';
-import { getTxImplicationDedupKey, ProcessedTxImplication } from '@/services/txService';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { ProcessedTxImplication } from '@/services/txService';
 import { CooccurrenceProfile } from '@/services/cooccurrenceService';
+import { TumorTypeCodeIndex } from '@/cancerFilter/tumorTypeCodes';
+import { buildTxImplicationDisplay } from '@/lib/txImplicationDisplay';
 import CooccurrenceBox from './CooccurrenceBox';
+
+// Entries shown before "View all implications"
+const COLLAPSED_COUNT = 2;
 
 interface TxImplicationCellProps {
     implications?: ProcessedTxImplication[];
     cooccurrences?: CooccurrenceProfile[];
+    // The case's tumor type and the cancer-type codes that count for it; implications for it are listed first
+    tumorType?: string;
+    tumorTypeCodes?: TumorTypeCodeIndex;
 }
 
 function ImplicationDisplay({ implication }: { implication: ProcessedTxImplication }) {
@@ -94,34 +101,15 @@ function ImplicationDisplay({ implication }: { implication: ProcessedTxImplicati
     );
 }
 
-export default function TxImplicationCell({ implications, cooccurrences = [] }: TxImplicationCellProps) {
-    const [viewMode, setViewMode] = useState<'limited' | 'distinct' | 'all'>('limited'); // Default to showing limited (first 2 distinct)
+export default function TxImplicationCell({ implications, cooccurrences = [], tumorType, tumorTypeCodes }: TxImplicationCellProps) {
+    const [showAll, setShowAll] = useState(false);
 
-    // Calculate distinct implications
-    const distinctImplications = useMemo(() => {
-        if (!implications) return [];
-        const cache = new Set();
-        return implications.filter((item) => {
-            const key = getTxImplicationDedupKey(item);
-            if (cache.has(key)) return false;
-            cache.add(key);
-            return true;
-        });
-    }, [implications]);
-
-    // Determine which implications to show based on view mode
-    const implicationsToShow = useMemo(() => {
-        switch (viewMode) {
-            case 'limited':
-                return distinctImplications.slice(0, 2);
-            case 'distinct':
-                return distinctImplications;
-            case 'all':
-                return implications || [];
-            default:
-                return distinctImplications.slice(0, 2);
-        }
-    }, [viewMode, distinctImplications, implications]);
+    // Each statement once, at its best evidence level; report, this tumor type, then other cancer types
+    const entries = useMemo(
+        () => buildTxImplicationDisplay(implications ?? [], tumorType, tumorTypeCodes),
+        [implications, tumorType, tumorTypeCodes]
+    );
+    const entriesToShow = showAll ? entries : entries.slice(0, COLLAPSED_COUNT);
 
     if (!implications) {
         return (
@@ -145,53 +133,23 @@ export default function TxImplicationCell({ implications, cooccurrences = [] }: 
             {/* Co-occurring variants come first; the implications below are unchanged */}
             <CooccurrenceBox profiles={cooccurrences} />
 
-            {/* Show implications based on current mode */}
-            {implicationsToShow.map((implication, index) => (
-                <ImplicationDisplay key={`${viewMode}-${index}`} implication={implication} />
+            {entriesToShow.map((entry, index) => (
+                <div key={index}>
+                    {/* Marks where implications for other cancer types start, so their evidence levels restart at A */}
+                    {entry.band === 'other' && index > 0 && entriesToShow[index - 1].band !== 'other' && (
+                        <div className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Other cancer types
+                        </div>
+                    )}
+                    <ImplicationDisplay implication={entry.implication} />
+                </div>
             ))}
 
-            {/* Show toggle buttons if there are more than 2 distinct implications or if distinct differs from all */}
-            {(distinctImplications.length > 2 || distinctImplications.length !== implications.length) && (
+            {entries.length > COLLAPSED_COUNT && (
                 <div className="flex gap-4 mt-2">
-                    {/* Show "View all distinct" button only if we're in limited mode and there are more than 2 distinct */}
-                    {viewMode === 'limited' && distinctImplications.length > 2 && (
-                        <button
-                            onClick={() => setViewMode('distinct')}
-                            className="text-blue-600 hover:underline"
-                        >
-                            View all distinct implications ({distinctImplications.length})
-                        </button>
-                    )}
-
-                    {/* Show "View less" button if we're showing all distinct and there are more than 2 */}
-                    {viewMode === 'distinct' && distinctImplications.length > 2 && (
-                        <button
-                            onClick={() => setViewMode('limited')}
-                            className="text-blue-600 hover:underline"
-                        >
-                            View less
-                        </button>
-                    )}
-
-                    {/* Show "View all implications" button if distinct differs from all and we're in limited mode */}
-                    {distinctImplications.length !== implications.length && viewMode === 'limited' && (
-                        <button
-                            onClick={() => setViewMode('all')}
-                            className="text-blue-600 hover:underline"
-                        >
-                            View all implications ({implications.length})
-                        </button>
-                    )}
-
-                    {/* Show "View less" button if we're showing all implications */}
-                    {viewMode === 'all' && (
-                        <button
-                            onClick={() => setViewMode('limited')}
-                            className="text-blue-600 hover:underline"
-                        >
-                            View less
-                        </button>
-                    )}
+                    <button onClick={() => setShowAll(!showAll)} className="text-blue-600 hover:underline">
+                        {showAll ? 'View less' : `View all implications (${entries.length})`}
+                    </button>
                 </div>
             )}
         </div>

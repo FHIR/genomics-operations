@@ -7,6 +7,7 @@ import { CooccurrenceMatch, CooccurrenceProfile } from '@/services/cooccurrenceS
 import { getDrawnGenes, getLoadedPathways, loadPathways, Pathway, PathwayNode } from '@/services/pathwayService';
 import CooccurrenceBox from '../CooccurrenceBox';
 import TxImplicationCell from '../TxImplicationCell';
+import { TumorTypeCodeIndex } from '@/cancerFilter/tumorTypeCodes';
 import PathwayDiagram, { CooccurrenceConnector, PATHWAY_COLORS } from './PathwayDiagram';
 
 interface PathwaysViewProps {
@@ -14,6 +15,9 @@ interface PathwaysViewProps {
     cooccurrenceMatches: CooccurrenceMatch[];
     cooccurrencesByVariant: Record<string, CooccurrenceProfile[]>;
     onShowInResults: (variantId: string) => void;
+    // The case's tumor type and the cancer-type codes that count for it, for ordering the Tx implications
+    tumorType?: string;
+    tumorTypeCodes?: TumorTypeCodeIndex;
 }
 
 interface ConnectorGroup extends CooccurrenceConnector {
@@ -28,6 +32,8 @@ export default function PathwaysView({
     cooccurrenceMatches,
     cooccurrencesByVariant,
     onShowInResults,
+    tumorType,
+    tumorTypeCodes,
 }: PathwaysViewProps) {
     const [pathways, setPathways] = useState<Pathway[] | null>(getLoadedPathways);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -204,7 +210,7 @@ export default function PathwaysView({
                                     </div>
                                     <div className="mt-0.5 break-all font-mono text-xs text-gray-600">{variant.variant}</div>
                                     <div className="-mx-3 text-sm">
-                                        <TxImplicationCell implications={variant.txImplications} />
+                                        <TxImplicationCell implications={variant.txImplications} tumorType={tumorType} tumorTypeCodes={tumorTypeCodes} />
                                     </div>
                                     {variant.id && (
                                         <button

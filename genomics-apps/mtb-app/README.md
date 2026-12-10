@@ -49,6 +49,7 @@ The Case Summary shows what the lab chose to report, as of the report date; the 
 * **Real-time Results**: Incremental loading with search status indicators and cancellation support
 * **Comprehensive Data Display**: Therapeutic implications with evidence levels and medications, diagnostic implications with clinical significance, molecular consequences and variant impact, per-variant oncogenicity prediction for simple variants, and ClinVar integration with star ratings
 * **Stored Oncogenicity Results**: for a patient with clinical data, a computed oncogenicity prediction is saved in their clinical record and reused the next time, so the predictor is called only when nothing is stored or a newer predictor version has been released since the stored prediction was made. Stored predictions don't appear in the Case Summary. For a patient with genomic data only, predictions are computed each time
+* **Concise Tx Implications**: each therapeutic implication is listed once at its highest evidence level, report implications are always kept, and the list is ordered report, then the patient's tumor type, then other cancer types
 * **Co-occurring Variants**: Flags CIViC molecular profiles (AND combinations of variants) when the patient has every component variant, shown as a collapsible box at the top of the Tx Implications cell
 * **Pathway Diagrams**: Select variants and view them on the 10 TCGA oncogenic signaling pathways (Sanchez-Vega et al., *Cell* 2018), with oncogenes in pink, tumor suppressor genes in blue, the patient's variants outlined, and co-occurring variants connected
 * **AI Synthesis**: a tumor-board brief per patient (reason for visit, case summary, genomic findings, cancer drivers, information gaps, ranked treatment options with trials, emerging evidence, references), with a linked table of contents. Pre-generated for the demo; see `public/data/synthesis/README.md` for how they're written
@@ -103,7 +104,7 @@ src/
 │   ├── pathways/           # Pathways view and SVG pathway diagram
 │   ├── CooccurrenceBox.tsx # Co-occurring variants box in the Tx cell
 │   ├── SelectionTray.tsx   # Selected-variants bar
-│   └── *Cell.tsx           # Table cell components
+│   └── *Cell.tsx           # Table cell components (TxImplicationCell: collapsed, ordered Tx implications)
 ├── services/               # Data layer services
 │   ├── clinicalService.ts       # Clinical FHIR server (patients by MRN, $everything)
 │   ├── cachedVariantService.ts  # Cached variant lookups
@@ -161,6 +162,15 @@ scripts/
 ### AI Synthesis
 
 Open the AI Synthesis tab and click `Generate synthesis`. For the demo, syntheses are pre-generated Markdown files (`public/data/synthesis/<MRN>.md`) written by the process in `public/data/synthesis/README.md`; `synthesisService.ts` could be replaced by a live AI call without changing the tab. Section headings get ids from their text, so the synthesis's table of contents links scroll within the tab. The title and table of contents stay pinned below the patient banner while the synthesis scrolls. A link with `tab=synthesis` (e.g. `?mrn=TCGA-DD-A1EH&tab=synthesis#cancer-drivers`) shows the synthesis without the Generate step, at the `#section` if given; clicking a table-of-contents link puts its section in the address bar.
+
+### Tx Implications list
+
+The Tx Implications cell (`components/TxImplicationCell.tsx`, logic in `lib/txImplicationDisplay.ts`) changes only what is displayed; the filters, co-occurrence matching and table search still use every implication the server returns.
+
+* **One entry per statement.** Implications with the same subject (variant or Cat-VRS expression name), effect, drug and cancer type, compared as text ignoring case, are one statement, shown at its highest evidence level (A–E). A clinical trial is one statement per trial ID. Different wordings, and a cancer type and its subtype (e.g. Lung Non-small Cell Carcinoma and Lung Adenocarcinoma), stay separate.
+* **Report implications are never hidden.** When CIViC has the same statement at a higher level than the report, both are shown; at the same level or lower, CIViC's copies are hidden and the report entry carries CIViC's link.
+* **Order.** Report implications first; then those whose cancer-type code counts for the Dx tumor type (`public/data/MTB_TumorTypeImplicationCodes.csv`, pan-cancer included); then, under an *Other cancer types* divider, the rest. Each group is sorted by evidence level, then drug. With no tumor type, there is no divider.
+* **Views.** The first two entries, and `View all implications (N)`, where N counts the entries shown after the collapse.
 
 ### Co-occurring Variants
 

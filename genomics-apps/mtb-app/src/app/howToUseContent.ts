@@ -214,6 +214,9 @@ export const HOW_TO_USE_GROUPS: HowToUseGroup[] = [
                 items: [
                     'Therapeutic implications can include external links such as CIViC entries and, for clinical trial matches, a Clinical Trial link.',
                     'Diagnostic and therapeutic evidence levels are shown in brackets within the table so you can compare the strength of support quickly.',
+                    'Each therapeutic implication is listed once, at its highest evidence level: when CIViC gives the same drug, effect and cancer type more than once, only the strongest entry is shown. Implications from the patient\'s genetic reports are always shown, and when CIViC rates one higher than the report, both appear.',
+                    'Therapeutic implications are ordered: the report\'s first, then those for the patient\'s tumor type (including pan-cancer evidence), then, under Other cancer types, the rest. Each group runs from the highest evidence level to the lowest, then by drug. Without a Dx tumor type, everything after the report\'s implications is one group.',
+                    'The cell shows the first two implications; View all implications (with the number listed) shows the rest. The filters still look at every CIViC entry, so filtering on a lower evidence level finds a variant even when that entry is not listed.',
                     'If no implication or consequence is available for a variant, the table shows <none found>.',
                 ],
             },

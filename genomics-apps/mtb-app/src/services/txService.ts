@@ -92,11 +92,6 @@ const mergeTxImplication = (
     civicProfileIds: mergeCivicVariantIds(primary.civicProfileIds, secondary.civicProfileIds),
 });
 
-export const getTxImplicationDedupKey = (implication: ProcessedTxImplication) => [
-    getTxImplicationIdentityKey(implication),
-    (implication.sourceObservationIds ?? []).slice().sort().join(','),
-].join('|');
-
 export const dedupeTxImplications = (implications: ProcessedTxImplication[]) => {
     const byIdentity = new Map<string, ProcessedTxImplication>();
 
