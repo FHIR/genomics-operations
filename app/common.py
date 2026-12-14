@@ -2136,8 +2136,13 @@ def query_structural_variant_molecular_consequences(ranges, feature_consequence_
     accessions = {mc['transcriptRefSeq'] for v in variants.values() for mc in v['record']['molecularConsequenceMatches']
                   if mc.get('transcriptRefSeq')}
     coords = {}
+    # An accession can have one record per build (the other build's fields blank), e.g. when a
+    # transcript version is annotated on only one build or under different gene symbols: merge them.
     for tx in transcripts_data.find({'transcriptRefSeq': {'$in': list(accessions)}}):
-        coords[tx['transcriptRefSeq']] = tx
+        merged = coords.setdefault(tx['transcriptRefSeq'], {})
+        for field in ('build37Start', 'build37End', 'build38Start', 'build38End'):
+            if isinstance(tx.get(field), int):
+                merged[field] = tx[field]
 
     results = []
     for entry in variants.values():
@@ -2145,11 +2150,11 @@ def query_structural_variant_molecular_consequences(ranges, feature_consequence_
         build = '37' if record['genomicBuild'] == 'GRCh37' else '38'
         kept = []
         for mc in record['molecularConsequenceMatches']:
-            tx = coords.get(mc.get('transcriptRefSeq'))
-            if tx is None or tx.get(f'build{build}Start') is None:
-                kept.append(mc)  # no coordinates to filter on
+            tx = coords.get(mc.get('transcriptRefSeq')) or {}
+            tx_low, tx_high = tx.get(f'build{build}Start'), tx.get(f'build{build}End')
+            if tx_low is None or tx_high is None:
+                kept.append(mc)  # no coordinates in this build to filter on
                 continue
-            tx_low, tx_high = tx[f'build{build}Start'], tx[f'build{build}End']
             if any(tx_low < high and tx_high > low for low, high in entry['ranges']):
                 kept.append(mc)
         if kept:
