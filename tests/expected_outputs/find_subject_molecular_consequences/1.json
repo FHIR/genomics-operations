@@ -105,6 +105,9 @@
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/molecular-consequence"
                     ]
                 },
+                "method": {
+                    "text": "snpEff"
+                },
                 "resourceType": "Observation",
                 "status": "final",
                 "subject": {

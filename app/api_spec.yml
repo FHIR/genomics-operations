@@ -731,6 +731,8 @@ paths:
         Generally, the operation will be called with 'subject' and 'ranges' parameters, which will return molecular consequences for patient variants in supplied ranges. Another common pattern is to call the operation with 'subject', 'ranges', and 'featureConsequences' parameters, which will limit the return to only those molecular consequences having supplied features. For other combinations of input parameters, the operation returns molecular consequences satisfying all parameters.
 
         Where no variants, ranges, or featureConsequences are provided, the operation returns no consequences.
+
+        With 'ranges', structural variants overlapping a range are included. A structural variant can span many genes, so only the consequences on transcripts that overlap the range (transcript ± 5 kb, to include promoters) are returned; to get one gene's consequences, search that gene ± 5 kb. Structural-variant consequences are computed with Ensembl VEP and carry no HGVS. Each consequence's annotation tool (e.g. VEP or snpEff) is given in Observation.method.
       summary: "Find Subject Molecular Consequences"
       operationId: "app.endpoints.find_subject_molecular_consequences"
       tags:

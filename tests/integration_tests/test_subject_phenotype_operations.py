@@ -156,3 +156,12 @@ def test_find_subject_molecular_consequences_3(client):
     response = client.get(url)
 
     tu.compare_actual_and_expected_output(f'{tu.FIND_SUBJECT_MOLEC_CONSEQ_OUTPUT_DIR}3.json', response.json)
+
+
+def test_find_subject_molecular_consequences_4(client):
+    # TP53 +/- 5 kb in HCC1143: a simple variant (snpEff) and a structural variant (VEP). The SV
+    # spans other genes too; only TP53's transcript consequence is returned.
+    url = tu.find_subject_molecular_consequences_query('subject=HCC1143&ranges=NC_000017.10:7566738-7595808')
+    response = client.get(url)
+
+    tu.compare_actual_and_expected_output(f'{tu.FIND_SUBJECT_MOLEC_CONSEQ_OUTPUT_DIR}4.json', response.json)

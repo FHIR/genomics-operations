@@ -1011,11 +1011,14 @@ def find_subject_dx_implications(
         query["genomicSourceClass"] = {"$eq": genomicSourceClass}
 
     normalized_variants = []
+    sv_results = []
     if ranges:
         ranges = list(map(common.get_range, ranges))
         common.get_lift_over_range(ranges)
         variants = common.get_variants(ranges, query)
-        if not variants:
+        sv_results = common.query_structural_variant_molecular_consequences(
+            ranges, normalized_feature_consequence_list, query)
+        if not variants and not sv_results:
             return jsonify({"resourceType": "Parameters"})
         normalized_variants = [{variant["BUILD"]: variant["SPDI"]} for variant in variants]
 
@@ -1159,11 +1162,14 @@ def find_subject_molecular_consequences(
         query["genomicSourceClass"] = {"$eq": genomicSourceClass}
 
     normalized_variants = []
+    sv_results = []
     if ranges:
         ranges = list(map(common.get_range, ranges))
         common.get_lift_over_range(ranges)
         variants = common.get_variants(ranges, query)
-        if not variants:
+        sv_results = common.query_structural_variant_molecular_consequences(
+            ranges, normalized_feature_consequence_list, query)
+        if not variants and not sv_results:
             return jsonify({"resourceType": "Parameters"})
         normalized_variants = [{variant["BUILD"]: variant["SPDI"]} for variant in variants]
 
@@ -1186,8 +1192,11 @@ def find_subject_molecular_consequences(
                     abort(422, f'Failed LiftOver. Variant: {normalizedVariant["variant"]}')
 
         query_results = common.query_molecular_consequences_by_variants(normalized_variants, normalized_feature_consequence_list, query)
+    else:
+        query_results = []
 
-        for res in query_results:
+    if normalized_variants or sv_results:
+        for res in query_results + sv_results:
             if res["molecularConsequenceMatches"]:
                 for molecular_consequence in res["molecularConsequenceMatches"]:
                     parameter = OrderedDict()

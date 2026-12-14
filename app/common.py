@@ -834,6 +834,9 @@ def create_molecular_consequence_profile(molecular_consequence, subject, vids):
     if 'impact' in molecular_consequence:
         resource["interpretation"] = [{"text": molecular_consequence['impact']}]
 
+    if molecular_consequence.get('source'):  # the annotation tool, e.g. VEP or snpEff
+        resource["method"] = {"text": molecular_consequence['source']}
+
     return resource
 
 
@@ -2036,14 +2039,8 @@ def get_hgvs_exon_coordinates(exons, cds):
     return output
 
 
-def query_molecular_consequences_by_variants(normalized_variant_list, feature_consequence_list, query, population=False):
-    variant_list = []
-    for item in normalized_variant_list:
-        if "GRCh37" in item:
-            variant_list.append(item["GRCh37"])
-        if "GRCh38" in item:
-            variant_list.append(item["GRCh38"])
-
+def molecular_consequence_lookup_pipeline(feature_consequence_list):
+    """$lookup pipeline joining a variant to its MolecConseq records, filtered by feature consequence."""
     pipeline_part = [{'$match': {'$expr': {'$and': [{'$or': [{'$eq': ['$variantID', '$$myvariant_id']}]}]}}}]
 
     if feature_consequence_list != []:
@@ -2059,6 +2056,19 @@ def query_molecular_consequences_by_variants(normalized_variant_list, feature_co
                     {'featureConsequence.display': {'$regex': ".*"+str(feature_consequence['feature_consequence']).replace('*', r'\*')+".*"}}
                 ]})
         pipeline_part[-1]['$match']['$or'] = or_query
+
+    return pipeline_part
+
+
+def query_molecular_consequences_by_variants(normalized_variant_list, feature_consequence_list, query, population=False):
+    variant_list = []
+    for item in normalized_variant_list:
+        if "GRCh37" in item:
+            variant_list.append(item["GRCh37"])
+        if "GRCh38" in item:
+            variant_list.append(item["GRCh38"])
+
+    pipeline_part = molecular_consequence_lookup_pipeline(feature_consequence_list)
 
     if normalized_variant_list != []:
         query['SPDI'] = {'$in': variant_list}
@@ -2084,6 +2094,73 @@ def query_molecular_consequences_by_variants(normalized_variant_list, feature_co
         query_results.append(item)
 
     return query_results
+
+
+# A structural variant's consequence is returned for a range only if its transcript, padded by this
+# much on each side, overlaps the range. The padding keeps promoter hits (e.g. TERT) when the client
+# pads its gene range by the same amount.
+SV_TRANSCRIPT_PADDING = 5000
+
+
+def query_structural_variant_molecular_consequences(ranges, feature_consequence_list, query):
+    """Structural variants overlapping any of the ranges, each with the MolecConseq records whose
+    transcript (+/- SV_TRANSCRIPT_PADDING) overlaps one of those ranges in the variant's build.
+
+    An SV can span many genes; without the transcript filter, a search on one gene would return the
+    consequences for every gene the SV touches. Ranges are zero-based, half-open, one build each
+    (lifted ranges are separate entries). Variants left with no consequence are dropped.
+    """
+    pipeline_part = molecular_consequence_lookup_pipeline(feature_consequence_list)
+    variants = {}
+    for range_ in ranges:
+        low, high = range_['RANGE']['L'], range_['RANGE']['H']
+        sv_query = dict(query)
+        sv_query["$and"] = [{"SVTYPE": {"$exists": True, "$ne": None}},
+                            {"END": {"$exists": True, "$ne": None}},
+                            {"CHROM": {"$eq": range_['CHROMOSOME']['CHROM']}},
+                            {"genomicBuild": {"$eq": range_['BUILD']}},
+                            {"POS": {"$lt": high}}, {"END": {"$gt": low}}]
+        try:
+            found = list(variants_db.aggregate([
+                {'$match': sv_query},
+                {'$lookup': {'from': 'MolecConseq', 'let': {'myvariant_id': '$_id'}, 'pipeline': pipeline_part,
+                             'as': 'molecularConsequenceMatches'}},
+                {'$match': {'molecularConsequenceMatches': {'$exists': True, '$not': {'$size': 0}}}}]))
+        except Exception as e:
+            print(f"DEBUG: Error {e} under query_structural_variant_molecular_consequences query={sv_query}")
+            found = []
+        for record in found:
+            entry = variants.setdefault(record['_id'], {'record': record, 'ranges': []})
+            entry['ranges'].append((low, high))
+
+    if not variants:
+        return []
+
+    # transcript coordinates, by accession, in each variant's build
+    accessions = {mc['transcriptRefSeq'] for v in variants.values() for mc in v['record']['molecularConsequenceMatches']
+                  if mc.get('transcriptRefSeq')}
+    coords = {}
+    for tx in transcripts_data.find({'transcriptRefSeq': {'$in': list(accessions)}}):
+        coords[tx['transcriptRefSeq']] = tx
+
+    results = []
+    for entry in variants.values():
+        record = entry['record']
+        build = '37' if record['genomicBuild'] == 'GRCh37' else '38'
+        kept = []
+        for mc in record['molecularConsequenceMatches']:
+            tx = coords.get(mc.get('transcriptRefSeq'))
+            if tx is None or tx.get(f'build{build}Start') is None:
+                kept.append(mc)  # no coordinates to filter on
+                continue
+            tx_low = tx[f'build{build}Start'] - SV_TRANSCRIPT_PADDING
+            tx_high = tx[f'build{build}End'] + SV_TRANSCRIPT_PADDING
+            if any(tx_low < high and tx_high > low for low, high in entry['ranges']):
+                kept.append(mc)
+        if kept:
+            record['molecularConsequenceMatches'] = kept
+            results.append(record)
+    return results
 
 
 def query_CIVIC_cat_var(ranges, normalized_variant_list, condition_code_list, treatment_code_list, query):
