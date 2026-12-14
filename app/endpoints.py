@@ -1011,14 +1011,11 @@ def find_subject_dx_implications(
         query["genomicSourceClass"] = {"$eq": genomicSourceClass}
 
     normalized_variants = []
-    sv_results = []
     if ranges:
         ranges = list(map(common.get_range, ranges))
         common.get_lift_over_range(ranges)
         variants = common.get_variants(ranges, query)
-        sv_results = common.query_structural_variant_molecular_consequences(
-            ranges, normalized_feature_consequence_list, query)
-        if not variants and not sv_results:
+        if not variants:
             return jsonify({"resourceType": "Parameters"})
         normalized_variants = [{variant["BUILD"]: variant["SPDI"]} for variant in variants]
 
