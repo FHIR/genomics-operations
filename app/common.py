@@ -2096,19 +2096,15 @@ def query_molecular_consequences_by_variants(normalized_variant_list, feature_co
     return query_results
 
 
-# A structural variant's consequence is returned for a range only if its transcript, padded by this
-# much on each side, overlaps the range. The padding keeps promoter hits (e.g. TERT) when the client
-# pads its gene range by the same amount.
-SV_TRANSCRIPT_PADDING = 5000
-
-
 def query_structural_variant_molecular_consequences(ranges, feature_consequence_list, query):
     """Structural variants overlapping any of the ranges, each with the MolecConseq records whose
-    transcript (+/- SV_TRANSCRIPT_PADDING) overlaps one of those ranges in the variant's build.
+    transcript overlaps one of those ranges in the variant's build.
 
     An SV can span many genes; without the transcript filter, a search on one gene would return the
-    consequences for every gene the SV touches. Ranges are zero-based, half-open, one build each
-    (lifted ranges are separate entries). Variants left with no consequence are dropped.
+    consequences for every gene the SV touches. To include a gene's promoter, the caller pads the
+    gene's range. Ranges are zero-based, half-open, one build each (lifted ranges are separate
+    entries). A consequence whose transcript has no coordinates is kept. Variants left with no
+    consequence are dropped.
     """
     pipeline_part = molecular_consequence_lookup_pipeline(feature_consequence_list)
     variants = {}
@@ -2153,8 +2149,7 @@ def query_structural_variant_molecular_consequences(ranges, feature_consequence_
             if tx is None or tx.get(f'build{build}Start') is None:
                 kept.append(mc)  # no coordinates to filter on
                 continue
-            tx_low = tx[f'build{build}Start'] - SV_TRANSCRIPT_PADDING
-            tx_high = tx[f'build{build}End'] + SV_TRANSCRIPT_PADDING
+            tx_low, tx_high = tx[f'build{build}Start'], tx[f'build{build}End']
             if any(tx_low < high and tx_high > low for low, high in entry['ranges']):
                 kept.append(mc)
         if kept:

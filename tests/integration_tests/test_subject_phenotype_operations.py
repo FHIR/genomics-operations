@@ -165,3 +165,22 @@ def test_find_subject_molecular_consequences_4(client):
     response = client.get(url)
 
     tu.compare_actual_and_expected_output(f'{tu.FIND_SUBJECT_MOLEC_CONSEQ_OUTPUT_DIR}4.json', response.json)
+
+
+def test_find_subject_molecular_consequences_5(client):
+    # APC +/- 5 kb in TCGA-05-4389: a deep deletion ending inside APC removes coding sequence
+    # (feature_truncation + coding_sequence_variant), flagged loss of function.
+    url = tu.find_subject_molecular_consequences_query('subject=TCGA-05-4389&ranges=NC_000005.9:112038194-112186936')
+    response = client.get(url)
+
+    tu.compare_actual_and_expected_output(f'{tu.FIND_SUBJECT_MOLEC_CONSEQ_OUTPUT_DIR}5.json', response.json)
+
+
+def test_find_subject_molecular_consequences_6(client):
+    # ERBB2 +/- 5 kb in TCGA-EI-6509: an amplification (CN 8) covering ERBB2: transcript_amplification,
+    # not loss of function. The segment covers other genes too; only transcripts overlapping the range
+    # are returned (ERBB2 and its immediate neighbours MIEN1 and PGAP3, not GRB7).
+    url = tu.find_subject_molecular_consequences_query('subject=TCGA-EI-6509&ranges=NC_000017.10:37839346-37889911')
+    response = client.get(url)
+
+    tu.compare_actual_and_expected_output(f'{tu.FIND_SUBJECT_MOLEC_CONSEQ_OUTPUT_DIR}6.json', response.json)
