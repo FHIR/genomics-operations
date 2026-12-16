@@ -78,7 +78,6 @@ def is_stored_prediction(resource):
     )
 
 
-
 def extension_value(resource, url):
     return next((ext.get("valueString") for ext in resource.get("extension", []) if ext.get("url") == url), None)
 
