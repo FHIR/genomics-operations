@@ -12,16 +12,12 @@
                 {
                     "name": "numerator",
                     "valueQuantity": {
-                        "value": 1
+                        "value": 0
                     }
                 },
                 {
                     "name": "rangeItem",
                     "valueString": "NC_000017.11:43044294-43125364"
-                },
-                {
-                    "name": "subject",
-                    "valueString": "TCGA-J2-A4AG"
                 }
             ]
         },
@@ -37,7 +33,7 @@
                 {
                     "name": "numerator",
                     "valueQuantity": {
-                        "value": 5
+                        "value": 4
                     }
                 },
                 {
@@ -51,10 +47,6 @@
                 {
                     "name": "subject",
                     "valueString": "TCGA-A6-2674"
-                },
-                {
-                    "name": "subject",
-                    "valueString": "TCGA-AA-A01R"
                 },
                 {
                     "name": "subject",
