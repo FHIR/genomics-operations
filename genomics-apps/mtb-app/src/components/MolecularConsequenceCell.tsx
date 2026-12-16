@@ -38,17 +38,19 @@ export default function MolecularConsequenceCell({ consequences }: MolecularCons
                     <span className="font-medium text-gray-900">{mostSevere.impact}</span>
                     <span className="mx-2 text-gray-500">/</span>
                     <span className="font-medium text-gray-900">{mostSevere.featureConsequence}</span>
-                    {mostSevere.hyperlink && (
+                    {mostSevere.source && (
                         <span className="text-gray-500">
                             {' '}(
-                            <a
-                                href={mostSevere.hyperlink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-600 hover:underline"
-                            >
-                                SnpEff
-                            </a>
+                            {mostSevere.hyperlink ? (
+                                <a
+                                    href={mostSevere.hyperlink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-blue-600 hover:underline"
+                                >
+                                    {mostSevere.source}
+                                </a>
+                            ) : mostSevere.source}
                             )
                         </span>
                     )}

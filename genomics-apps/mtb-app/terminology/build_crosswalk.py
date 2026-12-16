@@ -1,6 +1,6 @@
 """Build public/data/MTB_TumorTypeCrosswalk.csv from the VSAC value-set spreadsheets in value-sets/.
 
-Each value set maps to a predictor tumorType (blank when the predictor has no matching type) and a
+Each value set maps to a predictor tumorType (blank if the predictor ever lacks a matching type) and a
 gene-list "Cancer category" (as in public/data/MTB_KB_GeneLists.csv). The spreadsheets are used
 exactly as downloaded from VSAC; to refresh, download newer versions and rerun:
 
@@ -22,8 +22,8 @@ OUT = HERE.parent / 'public' / 'data' / 'MTB_TumorTypeCrosswalk.csv'
 VALUE_SETS = {
     'BreastCancer.xlsx': ('Breast Cancer', 'Breast Cancer'),
     'NonSmallCellLungCancer.xlsx': ('Non-Small Cell Lung Cancer', 'Non-Small Cell Lung Cancer'),
-    'HepatocellularCarcinoma.xlsx': ('', 'Hepatocellular Carcinoma'),
-    'ColorectalCancer.xlsx': ('', 'Colorectal Cancer'),
+    'HepatocellularCarcinoma.xlsx': ('Hepatocellular Carcinoma', 'Hepatocellular Carcinoma'),
+    'ColorectalCancer.xlsx': ('Colorectal Cancer', 'Colorectal Cancer'),
 }
 
 # Codes added to a tumor type when its VSAC value set lacks them; their crosswalk rows get valueSetOid "local".

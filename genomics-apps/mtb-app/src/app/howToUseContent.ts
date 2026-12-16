@@ -44,7 +44,7 @@ export const HOW_TO_USE_GROUPS: HowToUseGroup[] = [
                     'When the patient is enrolled in a research study, an outlined On study chip with a flask icon follows the disease status, showing the study\'s ClinicalTrials.gov number (NCT…). Hover over it for the study title and enrollment date; click it to open the study on ClinicalTrials.gov. A patient in more than one study shows On 2 studies, with each study listed on hover. Screening and past enrollments aren\'t shown.',
                     'Stage is shown as recorded and is never recalculated. When metastases were recorded after a staging, the Case Summary notes it on that stage, so an early stage isn\'t mistaken for the current extent of disease.',
                     'The Dx dropdown starts with the patient\'s own primary cancer, as recorded. You can override it with a generic tumor type (Breast Cancer, Colorectal Cancer, Hepatocellular Carcinoma, Non-Small Cell Lung Cancer). A patient without clinical data starts with no Dx.',
-                    'The Dx sets the cancer-specific gene-list presets, the Actionable, this tumor type filter, and the tumor type sent to the oncogenicity predictor. The predictor gets no tumor type when it has no matching one, for example for Colorectal Cancer or Hepatocellular Carcinoma.',
+                    'The Dx sets the cancer-specific gene-list presets, the Actionable, this tumor type filter, and the tumor type sent to the oncogenicity predictor. The predictor gets no tumor type when there is no Dx.',
                     'Actionable, this tumor type keeps A-level evidence whose cancer type, coded by CIViC in the Disease Ontology, is one listed for the Dx\'s tumor type, or is for all cancers or all solid tumors. With no tumor type the option isn\'t available, and Actionable, any tumor type applies instead.',
                     {
                         textBefore: 'A recorded diagnosis maps to a tumor type when its SNOMED CT code is in that tumor type\'s ',
@@ -154,6 +154,7 @@ export const HOW_TO_USE_GROUPS: HowToUseGroup[] = [
                     'Simple variants are labeled as SNV, MNV, or InDel.',
                     'Structural variants display the DNA change type first, followed by the genomic location in parentheses, and the copy number when available, for example Copy number variation (NC_000006.11:117609462-117747018) (1 copy). Hover over an insertion for its inserted sequence, when recorded.',
                     'A gene fusion displays its partner genes, for example CD74::ROS1 gene fusion.',
+                    'A gene search includes 5 kb on each side of the gene, so promoter variants are found. The Molecular Consequence column names the annotation tool, snpEff or VEP. A structural variant\'s consequences are shown for the searched gene\'s transcripts only.',
                     'The Variant column may also show the first protein change below the main variant label when a molecular consequence is available.',
                 ],
             },
@@ -169,7 +170,7 @@ export const HOW_TO_USE_GROUPS: HowToUseGroup[] = [
                 items: [
                     'The results include the variants from the patient\'s genetic reports (the ones on the Case Summary\'s Reported variants card) that fall in the searched genes or ranges, alongside the genomic server\'s variants. A variant in both appears once.',
                     'A reported structural variant is the same as a server one when the change type, genomic location and copy number all agree. A reported gene fusion appears under each searched gene or range that holds one of its partners, so searching both partners shows it twice.',
-                    'A Reported chip under the variant marks it; hover over it for the report or reports it came from. A variant the genomic server doesn\'t have has the same chip, and no SnpEff consequence, Dx implications or oncogenicity prediction, since those come from the server.',
+                    'A Reported chip under the variant marks it; hover over it for the report or reports it came from. A variant the genomic server doesn\'t have has the same chip, and no molecular consequence, Dx implications or oncogenicity prediction, since those come from the server.',
                     'Therapeutic implications from a report carry a Report tag (hover for the report). When the genomic server has the same implication, it also keeps its CIViC entry link. Report implications count toward the actionability filters like any other.',
                     'The Reported genes preset fills the search box with the genes of the patient\'s reported variants. The Reported variants actionability option shows only reported variants, with all their implications.',
                 ],
@@ -201,11 +202,12 @@ export const HOW_TO_USE_GROUPS: HowToUseGroup[] = [
             {
                 title: 'Oncogenicity Prediction Column',
                 items: [
-                    'The Oncogenicity Prediction column applies only to simple variants (SNVs, MNVs, and InDels). Structural variants currently show that oncogenicity prediction is not available.',
+                    'The Oncogenicity Prediction column covers simple variants (SNVs, MNVs, and InDels) and structural variants (deletions, duplications, insertions, inversions, and copy number changes).',
                     'For a simple variant, click Compute prediction to run the oncogenicity predictor. The cell then shows a color-coded gauge, and selecting the gauge opens a detailed modal.',
+                    'For a structural variant, Compute prediction shows a two-color gauge, yellow on the left and orange on the right: the needle points to orange for Possibly oncogenic, to yellow for VUS (a variant of uncertain significance), for the searched gene; after a range search, it names the genes that are possibly oncogenic under the gauge. Click the gauge for the reason, the submitted variant with its genome build (GRCh37 or GRCh38), and the rules tested: loss of function in a tumor suppressor, and amplification of an oncogene (at least 5 copies, in a tumor type where that amplification is a known driver). These rules are not a published standard and are not validated. Not assessable means the variant could not be sent (for example, no recorded copy number) or the predictor did not assess the searched gene.',
                     'The first prediction after a period of inactivity can take up to a minute while the prediction server wakes up. If a prediction fails, it is retried automatically; if it still fails, the cell shows Prediction failed (hover for the reason) with a Retry button. If some of the evidence couldn\'t be retrieved, the gauge is marked Incomplete, with a Retry button, since the score may be too low.',
                     'The detailed modal shows the predictor version that made the prediction, the overall score, overall prediction, submitted variant, the tumor type sent to the predictor (when there was one), evidence-line scores, and caveats. You can also request extended evidence details from the same modal.',
-                    'For a patient with clinical data, a prediction is saved in their record and shown straight away the next time. If a newer version of the predictor has been released since it was made, it is computed again instead.',
+                    'For a patient with clinical data, a prediction (simple or structural variant) is saved in their record and shown straight away the next time. If a newer version of the predictor has been released since it was made, it is computed again instead.',
                     'The prediction depends on the tumor type, so changing the Dx clears the predictions shown.',
                 ],
             },

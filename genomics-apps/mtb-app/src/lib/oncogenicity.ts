@@ -40,6 +40,27 @@ export async function fetchReleasedPredictorVersion() {
     return version;
 }
 
+// An HTTP error from the predictor, with its status and its message ("detail") when it gives one
+export class PredictorRequestError extends Error {
+    constructor(readonly status: number, message: string) {
+        super(message);
+    }
+}
+
+async function predictorError(response: Response) {
+    let detail: string | undefined;
+    try {
+        const payload = await response.json() as { detail?: unknown };
+        detail = typeof payload.detail === 'string' ? payload.detail : payload.detail ? JSON.stringify(payload.detail) : undefined;
+    } catch {
+        // No JSON body
+    }
+    return new PredictorRequestError(response.status, detail ?? `Request failed: ${response.status} ${response.statusText}`);
+}
+
+type PredictionBundle = { resourceType?: string; entry?: { resource?: unknown }[] };
+
+// Since 2.1.0, GET /predictOncogenicity returns a Bundle holding the Observation
 export async function fetchPredictionObservation(variant: string, tumorType?: string) {
     const params = new URLSearchParams({ variant });
     if (tumorType) {
@@ -48,7 +69,26 @@ export async function fetchPredictionObservation(variant: string, tumorType?: st
     const response = await fetchJsonResponse(`${PREDICTOR_BASE_URL}/predictOncogenicity?${params.toString()}`);
 
     if (!response.ok) {
-        throw new Error(`Request failed: ${response.status} ${response.statusText}`);
+        throw await predictorError(response);
+    }
+
+    const payload = await response.json() as PredictionBundle;
+    return payload.resourceType === 'Bundle' ? payload.entry?.[0]?.resource : payload;
+}
+
+/**
+ * The predictor's Bundle for one structural variant: one Observation per gene the SV reaches. HTTP 400 (the row is
+ * refused) and 502 (the genomics server couldn't find the genes) come back as a PredictorRequestError.
+ */
+export async function fetchSvPredictionBundle(build: string, vcf: string, tumorType?: string) {
+    const params = new URLSearchParams({ build, vcf });
+    if (tumorType) {
+        params.set('tumorType', tumorType);
+    }
+    const response = await fetchJsonResponse(`${PREDICTOR_BASE_URL}/predictSVOncogenicity?${params.toString()}`);
+
+    if (!response.ok) {
+        throw await predictorError(response);
     }
 
     return response.json() as Promise<unknown>;

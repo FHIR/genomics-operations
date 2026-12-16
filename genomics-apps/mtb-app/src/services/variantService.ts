@@ -80,37 +80,72 @@ interface FhirResponse {
 const isGenomicCoordinate = (input: string): boolean => /^NC_\d+\.\d+:\d+-\d+$/.test(input);
 const isGeneSymbol = (input: string): boolean => /^[A-Z0-9]+$/.test(input);
 
+// A gene search covers the gene plus this many bases on each side, so promoter variants (e.g. TERT C228T/C250T)
+// are found. Every call for the search uses the padded range.
+export const GENE_SEARCH_PADDING = 5000;
+
+const geneInfoCache = new Map<string, Promise<GeneInfoResponse>>();
+
+// The gene's record from get-feature-coordinates, fetched once per gene
+const fetchGeneInfo = (geneSymbol: string): Promise<GeneInfoResponse> => {
+    let request = geneInfoCache.get(geneSymbol);
+    if (!request) {
+        request = (async () => {
+            const response = await fetch(
+                `${API_CONFIG.baseUrl}${API_CONFIG.endpoints.utilities}/get-feature-coordinates?gene=${encodeURIComponent(geneSymbol)}`
+            );
+            if (!response.ok) {
+                throw new Error(`API error: ${response.status} ${response.statusText}`);
+            }
+            const data = await response.json() as GeneInfoResponse[];
+            if (!data?.[0]?.build37Coordinates) {
+                throw new Error(`No genomic coordinates found for gene: ${geneSymbol}`);
+            }
+            return data[0];
+        })();
+        // A failure isn't kept, so the next search tries again
+        request.catch(() => geneInfoCache.delete(geneSymbol));
+        geneInfoCache.set(geneSymbol, request);
+    }
+    return request;
+};
+
+const padRange = (range: string, padding: number): string => {
+    const match = /^(NC_\d+\.\d+):(\d+)-(\d+)$/.exec(range);
+    return match ? `${match[1]}:${Math.max(0, Number(match[2]) - padding)}-${Number(match[3]) + padding}` : range;
+};
+
 /**
- * Convert gene symbol to genomic coordinates
+ * The range a gene search covers: the gene's build 37 coordinates, padded by GENE_SEARCH_PADDING on each side.
+ * A genomic range is returned as given.
  */
 export const getFeatureCoordinates = async (geneSymbol: string): Promise<string> => {
     try {
-        // Return if already in correct format
         if (isGenomicCoordinate(geneSymbol)) {
             return geneSymbol;
         }
-
-        const response = await fetch(
-            `${API_CONFIG.baseUrl}${API_CONFIG.endpoints.utilities}/get-feature-coordinates?gene=${encodeURIComponent(geneSymbol)}`
-        );
-
-        if (!response.ok) {
-            throw new Error(`API error: ${response.status} ${response.statusText}`);
-        }
-
-        const data = await response.json() as GeneInfoResponse[];
-
-        if (!data?.[0]?.build37Coordinates) {
-            throw new Error(`No genomic coordinates found for gene: ${geneSymbol}`);
-        }
-
-        return data[0].build37Coordinates;
-
+        const info = await fetchGeneInfo(geneSymbol);
+        return padRange(info.build37Coordinates, GENE_SEARCH_PADDING);
     } catch (error) {
         console.error(`Error fetching coordinates for gene ${geneSymbol}:`, error);
         throw error;
     }
 };
+
+/**
+ * The gene's RefSeq transcripts (MANE included), without versions, e.g. "NM_000038"
+ */
+export const getGeneTranscriptAccessions = async (geneSymbol: string): Promise<Set<string>> => {
+    const info = await fetchGeneInfo(geneSymbol);
+    return new Set([...(info.transcripts ?? []), ...(info.MANE ?? [])].map((transcript) => transcript.split('.')[0]));
+};
+
+/**
+ * The gene's HGNC ID, e.g. "HGNC:583"
+ */
+export const getGeneHgncId = async (geneSymbol: string): Promise<string> => (await fetchGeneInfo(geneSymbol)).geneId;
+
+export const isGeneSearchTerm = (term: string): boolean => !isGenomicCoordinate(term) && isGeneSymbol(term);
 
 /**
  * Extract variant string from FHIR resource
@@ -128,17 +163,31 @@ const findComponent = (resource: FhirVariantResource, code: string) =>
         component.code?.coding?.some(coding => coding.code === code)
     );
 
+// The server's DNA change type codes (Sequence Ontology) for each VCF SVTYPE
+const SV_TYPE_BY_CHANGE_TYPE_CODE: Record<string, string> = {
+    'SO:0001019': 'CNV',
+    'SO:1000035': 'DUP',
+    'SO:1000036': 'INV',
+    'SO:0000159': 'DEL',
+    'SO:0000667': 'INS',
+};
+
 // A structural variant's fields: change type, location (outer range, else inner), copy number and inserted bases
 const extractStructuralDetails = (resource: FhirVariantResource): StructuralDetails => {
     const outerRange = findComponent(resource, '81301-4')?.valueRange;
     const innerRange = findComponent(resource, '81302-2')?.valueRange;
     const range = outerRange?.low?.value !== undefined && outerRange?.high?.value !== undefined ? outerRange : innerRange;
     const insertedSequence = findComponent(resource, '69551-0')?.valueString;
+    const changeTypeCoding = findComponent(resource, '48019-4')?.valueCodeableConcept?.coding?.[0];
     return {
-        changeType: findComponent(resource, '48019-4')?.valueCodeableConcept?.coding?.[0]?.display,
+        changeType: changeTypeCoding?.display,
+        svType: changeTypeCoding?.code ? SV_TYPE_BY_CHANGE_TYPE_CODE[changeTypeCoding.code] : undefined,
         referenceSequence: findComponent(resource, '48013-7')?.valueCodeableConcept?.coding?.[0]?.code,
         start: range?.low?.value,
         end: range?.high?.value,
+        innerStart: innerRange?.low?.value,
+        innerEnd: innerRange?.high?.value,
+        referenceAllele: findComponent(resource, '69547-8')?.valueString,
         copyNumber: findComponent(resource, '82155-3')?.valueQuantity?.value,
         // Only literal bases; a symbolic allele such as <INS> is not a sequence
         insertedSequence: insertedSequence && /^[ACGTN]+$/i.test(insertedSequence) ? insertedSequence : undefined,

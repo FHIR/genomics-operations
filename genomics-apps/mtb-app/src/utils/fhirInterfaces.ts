@@ -21,6 +21,7 @@ export interface FhirObservation {
     identifier?: { system: string; value: string }[];
     subject?: { reference: string };
     derivedFrom?: { reference: string }[];
+    method?: { text?: string };
     meta?: { profile?: string[] };
     valueCodeableConcept?: CodeableConcept;
     valueString?: string;

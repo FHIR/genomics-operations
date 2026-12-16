@@ -1,8 +1,8 @@
 import { Variant } from '@/types/variants';
-import { findSubjectVariants } from './variantService';
+import { findSubjectVariants, getGeneTranscriptAccessions, isGeneSearchTerm } from './variantService';
 import { processDxImplications } from './dxService';
 import { dedupeTxImplications, ProcessedTxImplication, processTxImplications, processTxImplicationsForRange } from './txService';
-import { processMolecularConsequences } from './mcService';
+import { MolecularConsequence, processMolecularConsequences, processMolecularConsequencesForRange } from './mcService';
 import cacheService from './cacheService';
 
 interface ProcessedVariant extends Variant {
@@ -61,6 +61,18 @@ export const findSubjectVariantsWithCache = async (
     return [];
   }
 
+  // Structural variants' molecular consequences come from one range call, matched to each row by the variant id.
+  // A gene search keeps only that gene's transcripts.
+  let structuralConsequences = new Map<string, MolecularConsequence[]>();
+  if (resolvedRange && variants.some((variant) => variant.variantType === 'structural')) {
+    try {
+      const transcripts = isGeneSearchTerm(range) ? await getGeneTranscriptAccessions(range) : undefined;
+      structuralConsequences = await processMolecularConsequencesForRange(resolvedRange, subjectId, transcripts);
+    } catch (error) {
+      console.error(`Structural variant molecular consequences failed for ${range}:`, error);
+    }
+  }
+
   // Process implications for all variants
   const processedVariants: ProcessedVariant[] = [];
 
@@ -76,7 +88,9 @@ export const findSubjectVariantsWithCache = async (
           id: `${range}-${variant.range}-${variant.variant}-${searchId}`,
           dxImplications: [],
           txImplications: dedupeTxImplications(rangeBasedTxImplications),
-          molecularConsequences: [],
+          molecularConsequences: variant.sourceObservationId
+            ? structuralConsequences.get(variant.sourceObservationId) ?? []
+            : [],
           searchId,
           isLoading: false
         });

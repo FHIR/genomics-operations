@@ -41,8 +41,8 @@ Each file is a VSAC expansion spreadsheet, used exactly as downloaded: a "Value 
 |---|---|---|---|---|---|
 | `BreastCancer.xlsx` | Breast Cancer | 2.16.840.1.113883.3.1444.3.102 | 29 SNOMED CT | Breast Cancer | Breast Cancer |
 | `NonSmallCellLungCancer.xlsx` | Non-Small Cell Lung Cancer | 2.16.840.1.113883.3.1444.3.277 | 89 SNOMED CT | Non-Small Cell Lung Cancer | Non-Small Cell Lung Cancer |
-| `HepatocellularCarcinoma.xlsx` | Hepatocellular Carcinoma | 2.16.840.1.113762.1.4.1056.93 | 5 SNOMED CT | Hepatocellular Carcinoma | *(none)* |
-| `ColorectalCancer.xlsx` | Colorectal Cancer (ASCO) | 2.16.840.1.113883.3.1444.3.215 | 22 SNOMED CT | Colorectal Cancer | *(none)* |
+| `HepatocellularCarcinoma.xlsx` | Hepatocellular Carcinoma | 2.16.840.1.113762.1.4.1056.93 | 5 SNOMED CT | Hepatocellular Carcinoma | Hepatocellular Carcinoma |
+| `ColorectalCancer.xlsx` | Colorectal Cancer (ASCO) | 2.16.840.1.113883.3.1444.3.215 | 22 SNOMED CT | Colorectal Cancer | Colorectal Cancer |
 
 **Local codes.** The colorectal value set has general neoplasm codes but no adenocarcinoma codes. VSAC's broader colorectal set also takes in cancers that don't apply, such as colon lymphoma. So `build_crosswalk.py` adds three SNOMED CT codes of its own to Colorectal Cancer (its `LOCAL_CODES` list), with `valueSetOid` set to `local`:
 
@@ -144,9 +144,9 @@ The crosswalk's `predictorTumorType` is sent as the predictor's optional `tumorT
 
 The predictor accepts these values, from its OpenAPI description:
 
-> Bladder Carcinoma, Breast Cancer, Granulosa Cell Tumor, Hairy Cell Leukemia, Hodgkin Lymphoma, Neuroblastoma, Non-Small Cell Lung Cancer, Parathyroid Carcinoma, Peripheral T-Cell Lymphoma, Retinoblastoma, Renal Cell Carcinoma, T-Cell Acute Lymphoblastic Leukemia, T-Cell Lymphoblastic Lymphoma, Urothelial Carcinoma
+> Bladder Carcinoma, Breast Cancer, Colorectal Cancer, Granulosa Cell Tumor, Hairy Cell Leukemia, Hepatocellular Carcinoma, Hodgkin Lymphoma, Neuroblastoma, Non-Small Cell Lung Cancer, Parathyroid Carcinoma, Peripheral T-Cell Lymphoma, Retinoblastoma, Renal Cell Carcinoma, T-Cell Acute Lymphoblastic Leukemia, T-Cell Lymphoblastic Lymphoma, Urothelial Carcinoma
 
-Of the app's tumor types, only Breast Cancer and Non-Small Cell Lung Cancer are sent. Hepatocellular Carcinoma and Colorectal Cancer send none. If the predictor adds a type, set it for that value set in `build_crosswalk.py` and rebuild.
+All four of the app's tumor types are sent; the predictor added Colorectal Cancer and Hepatocellular Carcinoma in version 2.1.0. The same tumor type goes to the simple-variant and the structural-variant predictions. If the predictor adds a type, set it for that value set in `build_crosswalk.py` and rebuild.
 
 ## Future topics
 

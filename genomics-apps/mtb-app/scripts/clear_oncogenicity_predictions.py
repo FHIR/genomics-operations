@@ -7,6 +7,8 @@ versions, or when you want predictions recomputed against current knowledge with
 when the predictor's live sources (VEP, ClinVar and others) may have changed. Each prediction is then
 recomputed the next time someone views it.
 
+Structural variant predictions (one Observation per gene shown) are found and deleted the same way.
+
 Run from the mtb-app folder:
     python scripts/clear_oncogenicity_predictions.py --dry-run      # list what would be deleted
     python scripts/clear_oncogenicity_predictions.py --mrn L2345    # one patient
@@ -27,6 +29,7 @@ import urllib.request
 FHIR_BASE_URL = "https://hapi.fhir.org/baseR4"
 CODE_SYSTEM = "https://oncogenicity-predictor.example/fhir/CodeSystem/temp-codes"
 CODE = "oncogenicity-prediction"
+SV_CODE = "sv-oncogenicity-prediction"  # structural variant predictions
 SUBMITTED_VARIANT_URL = "https://oncogenicity-predictor.example/fhir/StructureDefinition/submitted-variant"
 TUMOR_TYPE_URL = "https://oncogenicity-predictor.example/fhir/StructureDefinition/tumor-type"
 # Where the app recorded the tumor type on predictions stored before predictor v2
@@ -42,10 +45,10 @@ def request_json(url, method="GET"):
     return json.loads(body) if body else None
 
 
-def find_stored_predictions():
-    """Every Observation with the prediction code, following the search's pages."""
-    query = urllib.parse.urlencode({"code": f"{CODE_SYSTEM}|{CODE}", "_count": "200"})
-    url = f"{FHIR_BASE_URL}/Observation?{query}"
+def search_all(resource_type, codes):
+    """Every resource of the type with one of the codes, following the search's pages."""
+    query = urllib.parse.urlencode({"code": ",".join(f"{CODE_SYSTEM}|{code}" for code in codes), "_count": "200"})
+    url = f"{FHIR_BASE_URL}/{resource_type}?{query}"
     found = []
     while url:
         bundle = request_json(url)
@@ -54,13 +57,26 @@ def find_stored_predictions():
     return found
 
 
-def is_stored_prediction(resource):
-    """Checked again for each match, so nothing but the app's stored predictions is ever deleted."""
-    has_code = any(
-        coding.get("system") == CODE_SYSTEM and coding.get("code") == CODE
+def find_stored_predictions():
+    """Every stored prediction Observation (simple and structural variant)."""
+    return search_all("Observation", [CODE, SV_CODE])
+
+
+def has_code(resource, codes):
+    return any(
+        coding.get("system") == CODE_SYSTEM and coding.get("code") in codes
         for coding in resource.get("code", {}).get("coding", [])
     )
-    return resource.get("resourceType") == "Observation" and has_code and ID_PATTERN.match(resource.get("id", ""))
+
+
+def is_stored_prediction(resource):
+    """Checked again for each match, so nothing but the app's stored predictions is ever deleted."""
+    return (
+        resource.get("resourceType") == "Observation"
+        and has_code(resource, {CODE, SV_CODE})
+        and ID_PATTERN.match(resource.get("id", ""))
+    )
+
 
 
 def extension_value(resource, url):

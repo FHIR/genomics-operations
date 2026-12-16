@@ -6,7 +6,7 @@ import packageJson from '../../package.json';
 
 // 10: molecular consequences now carry their c.HGVS (dnaChange), used to match reported variants
 // 11: structural variants carry their recorded fields (structural), used for their labels and to match reported ones
-const CACHE_SCHEMA_VERSION = '11';
+const CACHE_SCHEMA_VERSION = '12';
 const CACHE_STORAGE_KEY = 'mtb-cache';
 const CACHE_SESSION_STORAGE_KEY = 'mtb-cache-session';
 const DEV_CACHE_OVERRIDE_KEY = 'mtb-enable-dev-cache';

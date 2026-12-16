@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchPredictionObservation } from '@/lib/oncogenicity';
+import { fetchPredictionObservation, PredictorRequestError } from '@/lib/oncogenicity';
 
 export async function POST(request: NextRequest) {
     try {
@@ -14,6 +14,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ observation });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
-        return NextResponse.json({ error: message }, { status: 500 });
+        return NextResponse.json({ error: message }, { status: error instanceof PredictorRequestError ? error.status : 500 });
     }
 }

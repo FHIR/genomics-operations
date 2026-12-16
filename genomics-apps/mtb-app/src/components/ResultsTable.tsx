@@ -24,6 +24,7 @@ import {
   getGaugeKindForScore,
   getObservationCaveat,
   getPredictionTumorType,
+  getSvGaugeKind,
   getPredictorVersionLabel,
   hasRetrievalErrors,
   isPredictionOutOfDate,
@@ -34,6 +35,8 @@ import {
 } from '@/types/oncogenicity';
 import { useHasElapsed } from '@/lib/useHasElapsed';
 import { getPredictionStore, getReleasedPredictorVersion, lookupStoredPrediction, savePrediction } from '@/services/oncogenicityStore';
+import { predictSvOncogenicity } from '@/lib/svOncogenicity';
+import SvOncogenicityDetails from './SvOncogenicityDetails';
 import _ from 'lodash';
 import { TumorTypeCodeIndex } from '@/cancerFilter/tumorTypeCodes';
 
@@ -705,6 +708,58 @@ export default function ResultsTable({
       },
     }));
 
+    // A structural variant goes to the predictor's SV rules; its predictions are stored like a simple variant's
+    if (variant.variantType === 'structural') {
+      try {
+        const outcome = await predictSvOncogenicity(variant, tumorType, await getPredictionStore(mrn), (retryAttempt, error) => {
+          setResultsIfCurrent((currentResults) => ({
+            ...currentResults,
+            [key]: { ...currentResults[key], retryAttempt, errorMessage: error instanceof Error ? error.message : undefined },
+          }));
+        });
+        setResultsIfCurrent((currentResults) => ({
+          ...currentResults,
+          [key]: outcome.status === 'ready'
+            ? {
+              key,
+              variant: variant.variant,
+              kind: 'structural',
+              status: 'ready',
+              gauge: getSvGaugeKind(outcome.observations[0]),
+              interpretation: getConceptDisplayText(outcome.observations[0]?.interpretation),
+              observation: outcome.observations[0],
+              svObservations: outcome.observations,
+              svGenes: outcome.genes,
+              incomplete: outcome.incomplete,
+              evidenceStatus: 'idle',
+            }
+            : {
+              key,
+              variant: variant.variant,
+              kind: 'structural',
+              status: 'unavailable',
+              gauge: 'undetermined',
+              errorMessage: outcome.reason,
+              evidenceStatus: 'idle',
+            },
+        }));
+      } catch (error) {
+        setResultsIfCurrent((currentResults) => ({
+          ...currentResults,
+          [key]: {
+            key,
+            variant: variant.variant,
+            kind: 'structural',
+            status: 'error',
+            gauge: 'undetermined',
+            evidenceStatus: 'idle',
+            errorMessage: error instanceof Error ? error.message : 'Prediction unavailable',
+          },
+        }));
+      }
+      return;
+    }
+
     const showPrediction = (observation: NonNullable<OncogenicityPredictionResult['observation']>, score: number, incomplete: boolean) => {
       setResultsIfCurrent((currentResults) => ({
         ...currentResults,
@@ -1136,7 +1191,10 @@ export default function ResultsTable({
           </tbody>
         </table>
       </div>
-      {selectedOncogenicityResult && (
+      {selectedOncogenicityResult?.kind === 'structural' && (
+        <SvOncogenicityDetails result={selectedOncogenicityResult} onClose={() => setSelectedOncogenicityKey(null)} />
+      )}
+      {selectedOncogenicityResult && selectedOncogenicityResult.kind !== 'structural' && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 py-8"
           onClick={() => setSelectedOncogenicityKey(null)}

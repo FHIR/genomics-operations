@@ -9,8 +9,12 @@ import { MolecularConsequence } from '@/services/mcService';
 export interface StructuralDetails {
     changeType?: string; // The DNA change type's Sequence Ontology display, e.g. "copy_number_variation"
     referenceSequence?: string; // e.g. "NC_000006.11"
+    svType?: string; // The VCF SVTYPE (DEL, DUP, INS, INV or CNV); genomics server rows only
     start?: number; // Outer (else inner) range, 0-based
     end?: number;
+    innerStart?: number; // Inner range; differs from the outer one when the breakpoints are imprecise (server rows only)
+    innerEnd?: number;
+    referenceAllele?: string; // The VCF REF base (server rows only)
     copyNumber?: number;
     insertedSequence?: string; // An insertion's literal inserted bases
     fusionGenes?: string[]; // A fusion's partner genes, in recorded order (5' partner first); absent for other types
