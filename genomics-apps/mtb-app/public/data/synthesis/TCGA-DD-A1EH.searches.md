@@ -248,3 +248,7 @@ ARID1A TSG; AXIN1 TSG; IRF2 TSG; JAK1 ONCOGENE_AND_TSG; INHBA ONCOGENE_AND_TSG.
 | (beta-catenin OR CTNNB1 OR WNT) AND hepatocellular carcinoma AND (immunotherapy OR immune checkpoint) AND (response OR resistance) | 52 | CheckMate 459 biomarker analysis (JHEP Rep 2026) |
 
 Search window: 2025-10-19 to 2026-11-16. The window starts at the earliest of: the earliest label cited (Cabometyx, 2025-10-19), the co-occurrence knowledge base retrieval (2026-10-02) and the AI training cutoff (June 2026).
+
+### Cancer gene list update (2026-12-14)
+
+Cancer genes now from the OncoKB Cancer Gene List v7.8 (downloaded 2026-12-04; 860 genes typed ONCOGENE, TSG or ONCOGENE_AND_TSG). Compared with the 2026-11-06 download (858 genes): no gene changed role or was dropped; two were added, FOXO4 and FSTL3. Both searched on 2026-12-14 ($find-subject-variants and $find-subject-structural-intersecting-variants, GRCh37: FOXO4 NC_000023.10:70315700-70323382, FSTL3 NC_000019.9:676391-683385). No variants, simple or structural, in either gene.

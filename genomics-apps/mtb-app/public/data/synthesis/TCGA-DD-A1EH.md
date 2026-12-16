@@ -174,7 +174,7 @@ Searches covered 2025-10-19 to 2026-11-16 (PubMed, FDA announcements, web).
 
 **ClinVar** (retrieved 2026-11-16): ClinVar records for ARID1A c.5161C>T (somatic clinical impact Tier II – potential); no records for ARID1A c.6504_6505insT, AXIN1 c.1939dup, IRF2 c.571G>T, INHBA c.922C>T or JAK1 c.3256G>T.
 
-**Cancer genes and hotspots:** OncoKB Cancer Gene List (downloaded 2026-11-06); Cancer Hotspots (retrieved 2026-11-16). Variant effects computed with Ensembl VEP (GRCh37, 2026-11-16), matching the genomic data's own annotations.
+**Cancer genes and hotspots:** OncoKB Cancer Gene List (version v7.8, downloaded 2026-12-04); Cancer Hotspots (retrieved 2026-11-16). Variant effects computed with Ensembl VEP (GRCh37, 2026-11-16), matching the genomic data's own annotations.
 
 **Pathways:** Sanchez-Vega F, et al. Oncogenic Signaling Pathways in The Cancer Genome Atlas. *Cell*. 2018;173(2):321-337.e10. doi:10.1016/j.cell.2018.03.035
 
@@ -187,4 +187,4 @@ Searches covered 2025-10-19 to 2026-11-16 (PubMed, FDA announcements, web).
 
 **ClinicalTrials.gov** (searched 2026-11-16; status as of that date): NCT05023655 (terminated 2026-03-06); recruiting: NCT05440708, NCT05797805, NCT06600321, NCT06858813, NCT07042919, NCT07174570, NCT04864054, NCT06764316, NCT06915753, NCT05490472; not eligible: NCT04104776, NCT06726161, NCT06811116, NCT05733598, NCT07219459, NCT05168163.
 
-**Genes searched** (2026-11-16): small variants in the liver cancer genes, the genes behind tumor-agnostic approvals, and all 858 known cancer genes (869 genes in all), plus the TERT promoter region; the regions the test studied were checked for the liver cancer genes, the tumor-agnostic genes and every gene stated as unaltered. The test detects only small variants, so copy-number changes and rearrangements couldn't be searched, and the TERT promoter hotspots were outside the studied regions. Three variants in cancer genes beyond those reported were found and are listed above; none were left out.
+**Genes searched** (2026-11-16): small variants in the liver cancer genes, the genes behind tumor-agnostic approvals, and all 860 known cancer genes (871 genes in all; FOXO4 and FSTL3 searched 2026-12-14), plus the TERT promoter region; the regions the test studied were checked for the liver cancer genes, the tumor-agnostic genes and every gene stated as unaltered. The test detects only small variants, so copy-number changes and rearrangements couldn't be searched, and the TERT promoter hotspots were outside the studied regions. Three variants in cancer genes beyond those reported were found and are listed above; none were left out.
