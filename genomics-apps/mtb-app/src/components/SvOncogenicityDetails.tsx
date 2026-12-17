@@ -105,7 +105,11 @@ export default function SvOncogenicityDetails({ result, onClose }: SvOncogenicit
                             <a href="https://www.cancergenomeinterpreter.org/2021/genes" target="_blank" rel="noreferrer" className={LINK}>
                                 Cancer Genome Interpreter catalog of cancer genes
                             </a>
-                            {' '}and are not validated, implemented using{' '}
+                            . Draft rules are{' '}
+                            <a href="https://github.com/rhdolin/oncogenicity-predictor/blob/main/docs/evidence-and-scoring.md#structural-variant-rules" target="_blank" rel="noreferrer" className={LINK}>
+                                here
+                            </a>
+                            , implemented using{' '}
                             <a href="https://github.com/rhdolin/oncogenicity-predictor" target="_blank" rel="noreferrer" className={LINK}>
                                 OncogenicityPredictor {getPredictorVersionLabel(first)}
                             </a>
