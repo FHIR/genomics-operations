@@ -161,77 +161,143 @@
     {
       "symbol": "CDKN1A",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CDKN1B",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CDKN2A",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CDKN2B",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CDKN2C",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CCND1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CCND2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CCND3",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CCNE1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CDK2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     },
     {
       "symbol": "CDK4",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9754119",
+        "name": "Drug-mediated inhibition of CDK4/CDK6 activity"
+      }
     },
     {
       "symbol": "CDK6",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9754119",
+        "name": "Drug-mediated inhibition of CDK4/CDK6 activity"
+      }
     },
     {
       "symbol": "RB1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-113501",
+        "name": "Inhibition of replication initiation of damaged DNA by RB1/E2F1"
+      }
     },
     {
       "symbol": "E2F1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-113501",
+        "name": "Inhibition of replication initiation of damaged DNA by RB1/E2F1"
+      }
     },
     {
       "symbol": "E2F3",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-69231",
+        "name": "Cyclin D associated events in G1"
+      }
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-1640170",
+    "name": "Cell Cycle",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

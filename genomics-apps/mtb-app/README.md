@@ -51,7 +51,7 @@ The Case Summary shows what the lab chose to report, as of the report date; the 
 * **Stored Oncogenicity Results**: for a patient with clinical data, a computed oncogenicity prediction is saved in their clinical record and reused the next time, so the predictor is called only when nothing is stored or a newer predictor version has been released since the stored prediction was made. Stored predictions don't appear in the Case Summary. For a patient with genomic data only, predictions are computed each time
 * **Concise Tx Implications**: each therapeutic implication is listed once at its highest evidence level, report implications are always kept, and the list is ordered report, then the patient's tumor type, then other cancer types
 * **Co-occurring Variants**: Flags CIViC molecular profiles (AND combinations of variants) when the patient has every component variant, shown as a collapsible box at the top of the Tx Implications cell
-* **Pathway Diagrams**: Select variants and view them on the 10 TCGA oncogenic signaling pathways (Sanchez-Vega et al., *Cell* 2018), with oncogenes in pink, tumor suppressor genes in blue, the patient's variants outlined, and co-occurring variants connected
+* **Pathway Diagrams**: Select variants and view them on the 10 TCGA oncogenic signaling pathways (Sanchez-Vega et al., *Cell* 2018), with oncogenes in pink, tumor suppressor genes in blue, the patient's variants outlined, and co-occurring variants connected. Each diagram and gene links out to its detailed counterpart in Reactome
 * **AI Synthesis**: a tumor-board brief per patient (reason for visit, case summary, genomic findings, cancer drivers, information gaps, ranked treatment options with trials, emerging evidence, references), with a linked table of contents. Pre-generated for the demo; see `public/data/synthesis/README.md` for how they're written
 * **Games**: Mutation Hunter (compare a coding sequence with the reference and name the variant type), Target Match (a memory game pairing genomic alterations with approved targeted therapies) and Clone Control (dose weekly treatment to keep a simulated tumor in check while resistant clones emerge). Best scores are kept in the browser's local storage. For fun and learning, not clinical guidance
 * **Shareable Links**: the URL carries the patient and tab (`?mrn=<MRN>&tab=summary|genomic|imaging|synthesis|games`) and is kept current as you navigate, so the address bar can be copied to share a view; Back and Forward move between views. On the AI Synthesis tab a `#section` (e.g. `#treatment-options`) opens the synthesis at that section. Genomics Explorer searches, filters and selections aren't in the link
@@ -131,13 +131,14 @@ public/data/
 ├── CIViC_Cooccurrence_KB.csv   # Co-occurrence profiles (built by scripts/build_civic_cooccurrence_kb.py)
 ├── OncoKB_CancerGeneList.tsv   # OncoKB cancer gene list (used when writing syntheses); same file as the oncogenicity predictor's
 ├── OncoKB_CancerGeneList.tsv.manifest.json  # Its source, version, download date and checksum
-├── pathways/                   # 10 TCGA pathway diagrams (JSON)
+├── pathways/                   # 10 TCGA pathway diagrams (JSON), with Reactome links (built by scripts/build_reactome_links.py)
 └── synthesis/                  # Pre-generated syntheses <MRN>.md, search logs, and the README on how they're written
 
 clinical-data/                  # Demo patients' mCODE bundles and build scripts; README on creating new cases
 
 scripts/
 ├── build_civic_cooccurrence_kb.py  # Rebuilds CIViC_Cooccurrence_KB.csv from the CIViC API
+├── build_reactome_links.py     # Adds Reactome links to the pathway diagrams, from Reactome's ContentService
 └── clear_oncogenicity_predictions.py  # Deletes stored oncogenicity predictions from the clinical server
 ```
 
@@ -191,8 +192,9 @@ It keeps AND-only profiles with predictive evidence (accepted or submitted) and 
 2. Click `View on pathways` in the bar at the bottom, or the `Pathways` tab.
 3. Pathways are ranked by how many selected genes each diagram contains; the view opens on the top-ranked one.
 4. Click a gene to see the patient's variants in it and jump back to the row with `Show in results table`.
+5. For more detail, `See detailed pathway in Reactome` in the diagram header opens the diagram's Reactome counterpart in a new tab, and a clicked gene links to the Reactome pathway where it acts, with the gene highlighted. Reactome highlights one gene at a time, so the header link highlights a gene only when the diagram has exactly one of the selected genes.
 
-The 10 pathway diagrams are stored as JSON in `public/data/pathways/` (see the README there), redrawn from Figure 2 of Sanchez-Vega et al., *Cell* 2018, with gene membership and oncogene / tumor suppressor roles from Table S3. Selections are kept only in the current page view.
+The 10 pathway diagrams are stored as JSON in `public/data/pathways/` (see the README there), redrawn from Figure 2 of Sanchez-Vega et al., *Cell* 2018, with gene membership and oncogene / tumor suppressor roles from Table S3. Their Reactome links are written by `scripts/build_reactome_links.py`. Selections are kept only in the current page view.
 
 ### Oncogenicity Prediction Column
 

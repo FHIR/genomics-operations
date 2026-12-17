@@ -424,17 +424,29 @@
     {
       "symbol": "CREBBP",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "EP300",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "HES1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "HES2",
@@ -454,27 +466,47 @@
     {
       "symbol": "HES5",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "HEY1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "HEY2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "HEYL",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "KAT2B",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "KDM5A",
@@ -484,22 +516,38 @@
     {
       "symbol": "NOTCH1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1980143",
+        "name": "Signaling by NOTCH1"
+      }
     },
     {
       "symbol": "NOTCH2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1980145",
+        "name": "Signaling by NOTCH2"
+      }
     },
     {
       "symbol": "NOTCH3",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9012852",
+        "name": "Signaling by NOTCH3"
+      }
     },
     {
       "symbol": "NOTCH4",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9013694",
+        "name": "Signaling by NOTCH4"
+      }
     },
     {
       "symbol": "NOV",
@@ -514,7 +562,11 @@
     {
       "symbol": "PSEN2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122948",
+        "name": "Activated NOTCH1 Transmits Signal to the Nucleus"
+      }
     },
     {
       "symbol": "LFNG",
@@ -549,7 +601,11 @@
     {
       "symbol": "FBXW7",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "FHL1",
@@ -574,7 +630,11 @@
     {
       "symbol": "CUL1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "RFNG",
@@ -584,12 +644,20 @@
     {
       "symbol": "NCOR1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "NCOR2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "MFAP5",
@@ -609,12 +677,20 @@
     {
       "symbol": "JAG2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122948",
+        "name": "Activated NOTCH1 Transmits Signal to the Nucleus"
+      }
     },
     {
       "symbol": "MAML3",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122947",
+        "name": "NOTCH1 Intracellular Domain Regulates Transcription"
+      }
     },
     {
       "symbol": "MFNG",
@@ -734,7 +810,11 @@
     {
       "symbol": "DNER",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2122948",
+        "name": "Activated NOTCH1 Transmits Signal to the Nucleus"
+      }
     },
     {
       "symbol": "DTX1",
@@ -766,5 +846,11 @@
       "role": null,
       "inDiagram": false
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-157118",
+    "name": "Signaling by NOTCH",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

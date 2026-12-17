@@ -88,17 +88,35 @@
     {
       "symbol": "NFE2L2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9755511",
+        "name": "KEAP1-NFE2L2 pathway"
+      }
     },
     {
       "symbol": "KEAP1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9755511",
+        "name": "KEAP1-NFE2L2 pathway"
+      }
     },
     {
       "symbol": "CUL3",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9755511",
+        "name": "KEAP1-NFE2L2 pathway"
+      }
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-9755511",
+    "name": "KEAP1-NFE2L2 pathway",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

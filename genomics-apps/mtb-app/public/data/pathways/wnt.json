@@ -380,12 +380,20 @@
     {
       "symbol": "LRP5",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "LRP6",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "LZTR1",
@@ -410,12 +418,20 @@
     {
       "symbol": "SFRP1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "SFRP2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "SFRP4",
@@ -435,42 +451,74 @@
     {
       "symbol": "TCF7L1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4086398",
+        "name": "Ca2+ pathway"
+      }
     },
     {
       "symbol": "TLE1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201722",
+        "name": "Formation of the beta-catenin:TCF transactivating complex"
+      }
     },
     {
       "symbol": "TLE2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201722",
+        "name": "Formation of the beta-catenin:TCF transactivating complex"
+      }
     },
     {
       "symbol": "TLE3",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201722",
+        "name": "Formation of the beta-catenin:TCF transactivating complex"
+      }
     },
     {
       "symbol": "TLE4",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201722",
+        "name": "Formation of the beta-catenin:TCF transactivating complex"
+      }
     },
     {
       "symbol": "WIF1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "ZNRF3",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4641263",
+        "name": "Regulation of FZD by ubiquitination"
+      }
     },
     {
       "symbol": "CTNNB1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4411364",
+        "name": "Binding of TCF/LEF:CTNNB1 to target gene promoters"
+      }
     },
     {
       "symbol": "DVL1",
@@ -500,7 +548,11 @@
     {
       "symbol": "FZD1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "FZD10",
@@ -510,37 +562,65 @@
     {
       "symbol": "FZD2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5140745",
+        "name": "WNT5A-dependent internalization of FZD2, FZD5 and ROR2"
+      }
     },
     {
       "symbol": "FZD3",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4086400",
+        "name": "PCP/CE pathway"
+      }
     },
     {
       "symbol": "FZD4",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5099900",
+        "name": "WNT5A-dependent internalization of FZD4"
+      }
     },
     {
       "symbol": "FZD5",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5140745",
+        "name": "WNT5A-dependent internalization of FZD2, FZD5 and ROR2"
+      }
     },
     {
       "symbol": "FZD6",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4086400",
+        "name": "PCP/CE pathway"
+      }
     },
     {
       "symbol": "FZD7",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4086400",
+        "name": "PCP/CE pathway"
+      }
     },
     {
       "symbol": "FZD8",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4641263",
+        "name": "Regulation of FZD by ubiquitination"
+      }
     },
     {
       "symbol": "FZD9",
@@ -550,117 +630,209 @@
     {
       "symbol": "WNT1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "WNT10A",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT10B",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT11",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT16",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT3A",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "WNT4",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "WNT5A",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5140745",
+        "name": "WNT5A-dependent internalization of FZD2, FZD5 and ROR2"
+      }
     },
     {
       "symbol": "WNT5B",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT6",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT7A",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT7B",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "WNT8A",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "WNT8B",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "WNT9A",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "WNT9B",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3238698",
+        "name": "WNT ligand biogenesis and trafficking"
+      }
     },
     {
       "symbol": "AMER1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4641262",
+        "name": "Disassembly of the destruction complex and recruitment of AXIN to the membrane"
+      }
     },
     {
       "symbol": "APC",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4641262",
+        "name": "Disassembly of the destruction complex and recruitment of AXIN to the membrane"
+      }
     },
     {
       "symbol": "AXIN1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "AXIN2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "DKK1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "DKK2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "DKK3",
@@ -670,32 +842,58 @@
     {
       "symbol": "DKK4",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201681",
+        "name": "TCF dependent signaling in response to WNT"
+      }
     },
     {
       "symbol": "GSK3B",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4641262",
+        "name": "Disassembly of the destruction complex and recruitment of AXIN to the membrane"
+      }
     },
     {
       "symbol": "RNF43",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4641263",
+        "name": "Regulation of FZD by ubiquitination"
+      }
     },
     {
       "symbol": "TCF7",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4086398",
+        "name": "Ca2+ pathway"
+      }
     },
     {
       "symbol": "TCF7L2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-4086398",
+        "name": "Ca2+ pathway"
+      }
     },
     {
       "symbol": "CHD4",
       "role": null,
       "inDiagram": false
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-195721",
+    "name": "Signaling by WNT",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

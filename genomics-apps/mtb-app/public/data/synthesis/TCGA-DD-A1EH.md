@@ -49,9 +49,9 @@ Both ARID1A changes truncate the protein. Whether they hit the same copy of the 
 
 | Pathway | Gene | Role | Change | Treatment status |
 |---|---|---|---|---|
-| Chromatin remodeling (SWI/SNF) | ARID1A | Brake | Two truncating changes (stop-gained, frameshift) | Trial only (see Treatment options) |
-| WNT/β-catenin | AXIN1 | Brake | Truncating frameshift | Trial only (needs confirmation) |
-| Interferon signaling | IRF2 | Brake | Truncating (stop-gained) | Watch |
+| [SWI/SNF chromatin remodelers](https://reactome.org/PathwayBrowser/#/R-HSA-9932451&FLG=ARID1A) | ARID1A | Brake | Two truncating changes (stop-gained, frameshift) | Trial only (see Treatment options) |
+| [WNT](https://reactome.org/PathwayBrowser/#/R-HSA-201681&FLG=AXIN1) | AXIN1 | Brake | Truncating frameshift | Trial only (needs confirmation) |
+| [Interferon alpha/beta signaling](https://reactome.org/PathwayBrowser/#/R-HSA-909733&FLG=IRF2) | IRF2 | Brake | Truncating (stop-gained) | Watch |
 
 ARID1A helps package DNA so that the right genes are switched on and off; with it broken, the cell's growth controls loosen. AXIN1 holds β-catenin in check, so losing it lets the WNT growth pathway run, typically more weakly than the β-catenin mutations common in liver cancer. IRF2 is a transcription factor in the interferon response that also restrains cell growth; its loss is a recognized, though uncommon, event in liver cancer, with no drug or trial linked to it. All three are typical of HCC. The JAK1 and INHBA changes aren't drivers: they're missense changes of unknown effect, and for JAK1 laboratory evidence says it doesn't switch the gene on. Worth confirming: that the AXIN1 and IRF2 changes are real (they aren't on the report), and whether ARID1A protein is lost (immunohistochemistry). Clonality can't be judged, because the variant allele fractions in the data are placeholders. The app's Pathways view shows the WNT pathway diagram.
 
@@ -177,6 +177,8 @@ Searches covered 2025-10-19 to 2026-11-16 (PubMed, FDA announcements, web).
 **Cancer genes and hotspots:** OncoKB Cancer Gene List (version v7.8, downloaded 2026-12-04); Cancer Hotspots (retrieved 2026-11-16). Variant effects computed with Ensembl VEP (GRCh37, 2026-11-16), matching the genomic data's own annotations.
 
 **Pathways:** Sanchez-Vega F, et al. Oncogenic Signaling Pathways in The Cancer Genome Atlas. *Cell*. 2018;173(2):321-337.e10. doi:10.1016/j.cell.2018.03.035
+
+**Reactome** (reactome.org; release 98, retrieved 2026-12-17): pathway names and links in Cancer drivers.
 
 **Literature**
 - Gounder M, et al. Tazemetostat, an EZH2 inhibitor, in solid tumors harboring SWI/SNF alterations: a phase II basket study. *Nat Commun*. 2026;17:7120. doi:10.1038/s41467-026-69708-2

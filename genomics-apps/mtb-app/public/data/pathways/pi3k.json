@@ -277,17 +277,29 @@
     {
       "symbol": "AKT1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "AKT2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "AKT3",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "AKT1S1",
@@ -322,7 +334,11 @@
     {
       "symbol": "MTOR",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-165159",
+        "name": "MTOR signalling"
+      }
     },
     {
       "symbol": "NPRL2",
@@ -342,52 +358,92 @@
     {
       "symbol": "PIK3CA",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "PIK3CB",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "PIK3R1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "PIK3R2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "PIK3R3",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "PPP2R1A",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-6811558",
+        "name": "PI5P, PP2A and IER3 Regulate PI3K/AKT Signaling"
+      }
     },
     {
       "symbol": "PTEN",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-6807070",
+        "name": "PTEN Regulation"
+      }
     },
     {
       "symbol": "RHEB",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-165159",
+        "name": "MTOR signalling"
+      }
     },
     {
       "symbol": "RICTOR",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1257604",
+        "name": "PIP3 activates AKT signaling"
+      }
     },
     {
       "symbol": "RPTOR",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-165159",
+        "name": "MTOR signalling"
+      }
     },
     {
       "symbol": "RPS6",
@@ -402,17 +458,35 @@
     {
       "symbol": "STK11",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-380972",
+        "name": "Energy dependent regulation of mTOR by LKB1-AMPK"
+      }
     },
     {
       "symbol": "TSC1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-380972",
+        "name": "Energy dependent regulation of mTOR by LKB1-AMPK"
+      }
     },
     {
       "symbol": "TSC2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-380972",
+        "name": "Energy dependent regulation of mTOR by LKB1-AMPK"
+      }
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-2219528",
+    "name": "PI3K/AKT Signaling in Cancer",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

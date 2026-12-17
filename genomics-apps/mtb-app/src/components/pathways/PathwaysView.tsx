@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Variant } from '@/types/variants';
 import { getVariantGene, getVariantShortLabel } from '@/lib/variantDisplay';
 import { CooccurrenceMatch, CooccurrenceProfile } from '@/services/cooccurrenceService';
-import { getDrawnGenes, getLoadedPathways, loadPathways, Pathway, PathwayNode } from '@/services/pathwayService';
+import { getDrawnGenes, getLoadedPathways, getReactomeUrl, loadPathways, Pathway, PathwayNode } from '@/services/pathwayService';
 import CooccurrenceBox from '../CooccurrenceBox';
 import TxImplicationCell from '../TxImplicationCell';
 import { TumorTypeCodeIndex } from '@/cancerFilter/tumorTypeCodes';
@@ -161,6 +161,7 @@ export default function PathwaysView({
     };
 
     const roleOf = (gene: string) => pathway?.genes.find((entry) => entry.symbol === gene)?.role ?? null;
+    const reactomeOf = (gene: string) => pathway?.genes.find((entry) => entry.symbol === gene)?.reactome ?? null;
     const notOnDiagram = pathway
         ? [...new Set(selectedVariants.map((variant) => getVariantGene(variant) ?? variant.range))]
             .filter((label) => !getDrawnGenes(pathway).includes(label))
@@ -199,6 +200,26 @@ export default function PathwaysView({
                         {nodeGenes.length > 1 ? `Genes: ${nodeGenes.join(', ')} · ` : ''}
                         {roleLabels.join(', ') || 'No role in Table S3'}
                     </p>
+                    {nodeGenes.some((gene) => reactomeOf(gene)) && (
+                        <ul className="mt-3 space-y-2">
+                            {nodeGenes.map((gene) => {
+                                const reactome = reactomeOf(gene);
+                                return reactome && (
+                                    <li key={gene}>
+                                        <a
+                                            href={getReactomeUrl(reactome.stId, gene)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm font-semibold text-blue-600 hover:underline"
+                                        >
+                                            {gene} in Reactome ↗
+                                        </a>
+                                        <span className="block text-xs text-gray-500">{reactome.name}</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
                     <div className="mt-4 border-t border-gray-200 pt-3">
                         <h4 className={panelTitleClassName}>Patient variants here</h4>
                         {nodeVariants.length === 0 && <p className="text-sm text-gray-500">No selected variants in this gene.</p>}
@@ -272,6 +293,12 @@ export default function PathwaysView({
                     One of the 10 TCGA oncogenic signaling pathways, redrawn from Figure 2 of Sanchez-Vega et al., <i>Cell</i> 2018.
                     Gene roles are from the paper&apos;s Table S3. Click a gene to see this patient&apos;s variants in it.
                 </p>
+                {pathway.reactome && (
+                    <p className="mt-2 text-sm text-gray-600">
+                        For the detailed, current pathway, open it in Reactome ({pathway.reactome.name}, release {pathway.reactome.release}).
+                        A clicked gene links to the Reactome pathway where it acts, where Reactome has one.
+                    </p>
+                )}
             </div>
         );
     };
@@ -354,11 +381,24 @@ export default function PathwaysView({
             </aside>
 
             <section className="min-w-0 overflow-hidden rounded-xl border border-slate-300 bg-white">
-                <div className="border-b border-gray-200 px-4 py-3">
-                    <h3 className="text-lg font-bold text-gray-900">{pathway.name} pathway</h3>
-                    <p className="text-sm text-gray-500">
-                        {hits.length} of {selectedGenes.length} selected genes on this diagram · {SOURCE_NOTE}
-                    </p>
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-200 px-4 py-3">
+                    <div className="min-w-0">
+                        <h3 className="text-lg font-bold text-gray-900">{pathway.name} pathway</h3>
+                        <p className="text-sm text-gray-500">
+                            {hits.length} of {selectedGenes.length} selected genes on this diagram · {SOURCE_NOTE}
+                        </p>
+                    </div>
+                    {pathway.reactome && (
+                        <a
+                            href={getReactomeUrl(pathway.reactome.stId, hits.length === 1 && reactomeOf(hits[0]) ? hits[0] : undefined)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`Reactome: ${pathway.reactome.name}`}
+                            className="shrink-0 rounded-md border border-blue-300 bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+                        >
+                            See detailed pathway in Reactome ↗
+                        </a>
+                    )}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-600">
                     <LegendSwatch fill={PATHWAY_COLORS.oncogeneFill} stroke={PATHWAY_COLORS.oncogeneStroke} label="Oncogene" />

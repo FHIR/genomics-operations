@@ -309,47 +309,83 @@
     {
       "symbol": "STK4",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "STK3",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "SAV1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "LATS1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "LATS2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "MOB1A",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "MOB1B",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "YAP1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "WWTR1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "TEAD1",
@@ -384,7 +420,11 @@
     {
       "symbol": "WWC1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2028269",
+        "name": "Signaling by Hippo"
+      }
     },
     {
       "symbol": "TAOK1",
@@ -496,5 +536,11 @@
       "role": "OG",
       "inDiagram": false
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-2028269",
+    "name": "Signaling by Hippo",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

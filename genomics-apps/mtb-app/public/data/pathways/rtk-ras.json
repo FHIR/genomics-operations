@@ -650,27 +650,47 @@
     {
       "symbol": "EGFR",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-177929",
+        "name": "Signaling by EGFR"
+      }
     },
     {
       "symbol": "ERBB2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1227986",
+        "name": "Signaling by ERBB2"
+      }
     },
     {
       "symbol": "ERBB3",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1358803",
+        "name": "Downregulation of ERBB2:ERBB3 signaling"
+      }
     },
     {
       "symbol": "ERBB4",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1236394",
+        "name": "Signaling by ERBB4"
+      }
     },
     {
       "symbol": "PDGFRA",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade"
+      }
     },
     {
       "symbol": "PDGFRB",
@@ -680,42 +700,74 @@
     {
       "symbol": "MET",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-6806834",
+        "name": "Signaling by MET"
+      }
     },
     {
       "symbol": "FGFR1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5654736",
+        "name": "Signaling by FGFR1"
+      }
     },
     {
       "symbol": "FGFR2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5654738",
+        "name": "Signaling by FGFR2"
+      }
     },
     {
       "symbol": "FGFR3",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5654741",
+        "name": "Signaling by FGFR3"
+      }
     },
     {
       "symbol": "FGFR4",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5654743",
+        "name": "Signaling by FGFR4"
+      }
     },
     {
       "symbol": "FLT3",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade"
+      }
     },
     {
       "symbol": "ALK",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-201556",
+        "name": "Signaling by ALK"
+      }
     },
     {
       "symbol": "RET",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade"
+      }
     },
     {
       "symbol": "ROS1",
@@ -725,32 +777,56 @@
     {
       "symbol": "KIT",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1433557",
+        "name": "Signaling by SCF-KIT"
+      }
     },
     {
       "symbol": "IGF1R",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2404192",
+        "name": "Signaling by Type 1 Insulin-like Growth Factor 1 Receptor (IGF1R)"
+      }
     },
     {
       "symbol": "NTRK1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-187037",
+        "name": "Signaling by NTRK1 (TRKA)"
+      }
     },
     {
       "symbol": "NTRK2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9006115",
+        "name": "Signaling by NTRK2 (TRKB)"
+      }
     },
     {
       "symbol": "NTRK3",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-9034015",
+        "name": "Signaling by NTRK3 (TRKC)"
+      }
     },
     {
       "symbol": "SOS1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade"
+      }
     },
     {
       "symbol": "GRB2",
@@ -760,77 +836,137 @@
     {
       "symbol": "PTPN11",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-8865999",
+        "name": "MET activates PTPN11"
+      }
     },
     {
       "symbol": "KRAS",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade"
+      }
     },
     {
       "symbol": "HRAS",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade"
+      }
     },
     {
       "symbol": "NRAS",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade"
+      }
     },
     {
       "symbol": "RIT1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-187706",
+        "name": "Signalling to p38 via RIT and RIN"
+      }
     },
     {
       "symbol": "ARAF",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673000",
+        "name": "RAF activation"
+      }
     },
     {
       "symbol": "BRAF",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673000",
+        "name": "RAF activation"
+      }
     },
     {
       "symbol": "RAF1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673000",
+        "name": "RAF activation"
+      }
     },
     {
       "symbol": "RAC1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-8875555",
+        "name": "MET activates RAP1 and RAC1"
+      }
     },
     {
       "symbol": "MAP2K1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673000",
+        "name": "RAF activation"
+      }
     },
     {
       "symbol": "MAP2K2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673000",
+        "name": "RAF activation"
+      }
     },
     {
       "symbol": "MAPK1",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5684996",
+        "name": "MAPK1/MAPK3 signaling"
+      }
     },
     {
       "symbol": "NF1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5658442",
+        "name": "Regulation of RAS by GAPs"
+      }
     },
     {
       "symbol": "RASA1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-186763",
+        "name": "Downstream signal transduction"
+      }
     },
     {
       "symbol": "CBL",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5654726",
+        "name": "Negative regulation of FGFR1 signaling"
+      }
     },
     {
       "symbol": "ERRFI1",
@@ -1060,12 +1196,22 @@
     {
       "symbol": "JAK2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-5673001",
+        "name": "RAF/MAP kinase cascade"
+      }
     },
     {
       "symbol": "IRS2",
       "role": "OG",
       "inDiagram": false
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-9006934",
+    "name": "Signaling by Receptor Tyrosine Kinases",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

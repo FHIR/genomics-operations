@@ -148,37 +148,71 @@
     {
       "symbol": "TGFBR1",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2173789",
+        "name": "TGF-beta receptor signaling activates SMADs"
+      }
     },
     {
       "symbol": "TGFBR2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2173789",
+        "name": "TGF-beta receptor signaling activates SMADs"
+      }
     },
     {
       "symbol": "ACVR2A",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1502540",
+        "name": "Signaling by Activin"
+      }
     },
     {
       "symbol": "ACVR1B",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-1502540",
+        "name": "Signaling by Activin"
+      }
     },
     {
       "symbol": "SMAD2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2173793",
+        "name": "Transcriptional activity of SMAD2/SMAD3:SMAD4 heterotrimer"
+      }
     },
     {
       "symbol": "SMAD3",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2173793",
+        "name": "Transcriptional activity of SMAD2/SMAD3:SMAD4 heterotrimer"
+      }
     },
     {
       "symbol": "SMAD4",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-2173793",
+        "name": "Transcriptional activity of SMAD2/SMAD3:SMAD4 heterotrimer"
+      }
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-9006936",
+    "name": "Signaling by TGFB family members",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

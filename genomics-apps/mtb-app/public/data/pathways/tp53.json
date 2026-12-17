@@ -179,27 +179,47 @@
     {
       "symbol": "TP53",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-3700989",
+        "name": "Transcriptional Regulation by TP53"
+      }
     },
     {
       "symbol": "MDM2",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-6804757",
+        "name": "Regulation of TP53 Degradation"
+      }
     },
     {
       "symbol": "MDM4",
       "role": "OG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-6804757",
+        "name": "Regulation of TP53 Degradation"
+      }
     },
     {
       "symbol": "ATM",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-6804757",
+        "name": "Regulation of TP53 Degradation"
+      }
     },
     {
       "symbol": "CHEK2",
       "role": "TSG",
-      "inDiagram": true
+      "inDiagram": true,
+      "reactome": {
+        "stId": "R-HSA-6804757",
+        "name": "Regulation of TP53 Degradation"
+      }
     },
     {
       "symbol": "RPS6KA3",
@@ -210,7 +230,17 @@
       "symbol": "CDKN2A",
       "role": "TSG",
       "inDiagram": true,
-      "note": "Shown in this panel of Figure 2; listed in Table S3 under Cell Cycle"
+      "note": "Shown in this panel of Figure 2; listed in Table S3 under Cell Cycle",
+      "reactome": {
+        "stId": "R-HSA-6804757",
+        "name": "Regulation of TP53 Degradation"
+      }
     }
-  ]
+  ],
+  "reactome": {
+    "stId": "R-HSA-3700989",
+    "name": "Transcriptional Regulation by TP53",
+    "release": "98",
+    "retrieved": "2026-12-17"
+  }
 }

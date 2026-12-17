@@ -191,6 +191,7 @@ export const HOW_TO_USE_GROUPS: HowToUseGroup[] = [
                     'Click View on pathways (or the Pathways tab) to see the selected variants on the 10 TCGA oncogenic signaling pathways, ranked by how many of your selected genes each diagram contains.',
                     'In the diagrams, pink boxes are oncogenes and blue boxes are tumor suppressor genes. Boxes with a thick dark outline contain your selected variants. A dashed purple arc connects genes in a matching co-occurrence profile.',
                     'Click a gene to see the patient\'s variants in it, their therapeutic implications, and a link back to the row in the results table.',
+                    'For more detail, See detailed pathway in Reactome (in the diagram header) opens the pathway in Reactome, a free, expert-curated pathway database, in a new tab. A clicked gene also links to the Reactome pathway where it acts, with the gene highlighted.',
                     {
                         textBefore: 'The diagrams are redrawn from Figure 2 of ',
                         linkLabel: 'Sanchez-Vega et al., Cell 2018',

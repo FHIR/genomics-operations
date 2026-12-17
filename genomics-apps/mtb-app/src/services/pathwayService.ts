@@ -29,15 +29,23 @@ export interface PathwayEdge {
     type: 'activates' | 'inhibits' | 'binds';
 }
 
+// A Reactome pathway, by stable ID (written by scripts/build_reactome_links.py)
+export interface ReactomeLink {
+    stId: string;
+    name: string;
+}
+
 export interface PathwayGene {
     symbol: string;
     role: 'OG' | 'TSG' | null;
     inDiagram: boolean;
+    reactome?: ReactomeLink; // the most specific Reactome pathway containing the gene, within the diagram's
 }
 
 export interface Pathway {
     id: string;
     name: string;
+    reactome?: ReactomeLink & { release: string; retrieved: string }; // the diagram's Reactome counterpart; none for MYC
     size: { width: number; height: number };
     nodes: PathwayNode[];
     groups: PathwayGroup[];
@@ -88,3 +96,7 @@ export function loadPathways() {
 // Genes drawn in the diagram; used for ranking pathways against the selected variants
 export const getDrawnGenes = (pathway: Pathway) =>
     pathway.genes.filter((gene) => gene.inDiagram).map((gene) => gene.symbol);
+
+// A Reactome Pathway Browser link; `flag` highlights one gene (Reactome flags one identifier at a time)
+export const getReactomeUrl = (stId: string, flag?: string) =>
+    `https://reactome.org/PathwayBrowser/#/${stId}${flag ? `&FLG=${encodeURIComponent(flag)}` : ''}`;

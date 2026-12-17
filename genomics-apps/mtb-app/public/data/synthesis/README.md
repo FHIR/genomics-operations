@@ -185,7 +185,14 @@ Other variants in cancer genes (for example a missense variant of unknown effect
 
 *Known limitation:* there's no comprehensive free source for activating variants in oncogenes. ClinVar's somatic classifications and Cancer Hotspots cover only part of them, so some activating variants may be missed. Where variant allele frequencies are missing or a placeholder (e.g. the same value for every variant), the synthesis can't say whether a driver is clonal (present in all tumor cells) or subclonal.
 
-**Pathways:** where a driver's gene is in one of the TCGA pathway files (`public/data/pathways/`, Sanchez-Vega et al., *Cell* 2018), use that pathway to group it, as the Explorer's Pathways view does.
+**Pathways:** every Pathway cell in the driver table (§5) comes from a source and links to [Reactome](https://reactome.org), so readers can open the detailed pathway:
+
+- **Gene drawn in a TCGA pathway file** (`public/data/pathways/`, Sanchez-Vega et al., *Cell* 2018; `inDiagram: true`): use the pathway's `name` exactly as `index.json` spells it (e.g. "RTK/RAS", "TGFβ"), so it matches the Explorer's Pathways view. Link it to the gene's own `reactome` pathway in that file, which is the pathway the Pathways view's gene link opens; a drawn gene with none links to the file's `reactome` pathway. MYC has no Reactome pathway: name it, with no link.
+- **Gene not drawn in any pathway file:** look up the gene's Reactome pathways (ContentService `/data/mapping/UniProt/<accession>/pathways?species=9606`; `/data/event/<stId>/ancestors` gives each one's parents). Choose the one that best fits the gene's role in this cancer, preferring normal-biology pathways to disease ones and skipping ones unrelated to cancer (e.g. ARID1A's "Somatic hypermutation of immunoglobulin genes"). Name it by that pathway, or by a parent of it if the parent reads more clearly to a clinician (e.g. ARID1A: "SWI/SNF chromatin remodelers", the parent of "Formation of the canonical BAF (cBAF) complex"), and link the pathway named.
+- **Gene in no Reactome pathway, or in none that fits** (e.g. PTPRD, whose Reactome pathways are all about synapses): "Other", with no link.
+- **A row covering several genes** (e.g. a broad copy-number gain): if all its genes are drawn in one TCGA pathway file, name that pathway and link it as for the row's first gene; otherwise write "Several", with no link, and give each gene's TCGA pathway, if any, in the search log.
+- **Link form:** `[RTK/RAS](https://reactome.org/PathwayBrowser/#/R-HSA-177929&FLG=EGFR)`: the Reactome stable ID, then `&FLG=` and the gene, which Reactome highlights.
+- **Search log:** one entry per driver with the pathway named, its Reactome ID, and the date looked up.
 
 ## 3. Evidence sources
 
@@ -202,6 +209,7 @@ The exception is **general biology**: standard explanations of what a gene or pa
 | OncoKB Cancer Gene List | Which genes are cancer genes, and whether each is an oncogene or tumor suppressor (§2.5) | OncoKB Cancer Gene List, and the date downloaded |
 | Cancer Hotspots (cancerhotspots.org) | Whether an oncogene variant is a recurrent hotspot (§2.5) | Cancer Hotspots, and the date retrieved |
 | TCGA pathways (Sanchez-Vega et al., *Cell* 2018) | Grouping drivers by pathway (§2.5) | The citation, as in `public/data/pathways/README.md` |
+| Reactome (reactome.org; CC BY 4.0) | Naming and linking each driver's pathway (§2.5) | Reactome, its release number (ContentService `/data/database/version`), and the date retrieved |
 | ClinicalTrials.gov | Trials the patient might join | NCT IDs, the date searched, and recruitment status |
 | Professional guidelines (e.g. ASCO) | Recommendations that aren't on a drug label, such as germline testing or hepatitis B management | Title, journal, year and DOI |
 | Published literature (e.g. PubMed) and conference abstracts (e.g. ASCO, ESMO, AACR) | Mechanisms (such as resistance after a therapy), the genomic questions to query (§2.2), and new evidence not yet in labels or knowledge bases (the Emerging evidence section, §5). Not by itself a basis for listing a treatment option (see the rules below) | Title, journal or meeting, year and DOI or abstract number |
@@ -276,10 +284,10 @@ Each synthesis has the same sections, in this order.
 - **Genomic findings:** a table with columns Gene | Finding | Evidence, one row per finding. Bold the findings that carry evidence. A sentence after the table for anything the table can't say: how the findings fit together, how they changed over time, or that none has therapeutic evidence. When germline and tumor testing are both present, say which is which.
 - **Cancer drivers:** a short section a clinician can take in at a glance, in this order:
   1. **Bottom line:** one bolded sentence on what drives the tumor and what that means for treatment.
-  2. **Driver table:** Pathway | Gene | Role | Change | Treatment status. *Role* is "brake" (tumor suppressor, lost) or "accelerator" (oncogene, switched on). *Treatment status* is one of: targetable now (pointing to Treatment options), trial only, or watch (no drug yet; recheck as evidence grows). Major drivers first; minor ones (little known significance, no treatment link) last or left to the search log.
+  2. **Driver table:** Pathway | Gene | Role | Change | Treatment status. *Pathway* is named and linked to Reactome as §2.5 says. *Role* is "brake" (tumor suppressor, lost) or "accelerator" (oncogene, switched on). *Treatment status* is one of: targetable now (pointing to Treatment options), trial only, or watch (no drug yet; recheck as evidence grows). Major drivers first; minor ones (little known significance, no treatment link) last or left to the search log.
   3. **One paragraph of plain-language prose:** what's broken and what that does, how the drivers fit together and with the tumor type, and anything worth confirming (e.g. whether both copies of a gene are lost). Then say what can't be known (e.g. clonality).
 
-  Writing for this section: use the brake and accelerator language consistently; name a pathway once, in plain words (e.g. "the PI3K growth pathway"); leave exon numbers, sizes and hotspot counts to Genomic findings and the search log; drivers already in Genomic findings are named, not described again. Mention the app's Pathways view for readers who want the pathway diagrams. If no drivers are found, say so in one sentence, with the genes searched.
+  Writing for this section: use the brake and accelerator language consistently; in the table, name pathways only as §2.5 says; in the prose, name a pathway once, in plain words (e.g. "the PI3K growth pathway"); leave exon numbers, sizes and hotspot counts to Genomic findings and the search log; drivers already in Genomic findings are named, not described again. Mention the app's Pathways view for readers who want the pathway diagrams. If no drivers are found, say so in one sentence, with the genes searched.
 - **Information gaps:** bullets for missing information that would change the options or the reading of the findings, saying why each matters.
 - **Treatment options:** the options for the decision in Reason for visit, **ranked**, most preferred first. Each gives its rank, the label or evidence that supports it, then *Considerations* specific to this patient, and a short reason for its place in the ranking. Options for a later decision (e.g. after first-line treatment) follow under their own heading, ranked the same way, since they're a sequence and not alternatives to the current choice. The ranking weighs, in roughly this order:
   1. **Strength of evidence:** an FDA label for this disease and setting ahead of CIViC level A, ahead of level B; phase 3 evidence with a survival benefit ahead of single-arm or response-rate evidence. (Treatment guidelines will be added as a ranking source later.)
@@ -315,6 +323,7 @@ Each synthesis has the same sections, in this order.
 - [ ] Every question in Reason for visit is answered in Treatment options or Emerging evidence, or left open under Information gaps.
 - [ ] Every fact in the case summary is in the bundle.
 - [ ] Every driver named in Cancer drivers meets the driver rule (§2.5), with its classification looked up; the section has a bottom line, a driver table and one paragraph of prose.
+- [ ] Every Pathway cell in the driver table follows §2.5: the TCGA name, a Reactome pathway or "Other", linked to Reactome except for MYC and "Other", with Reactome in References.
 - [ ] Treatment options are ranked, each with a reason for its place.
 - [ ] The co-occurring-variant evidence was checked for the patient's alterations, and Treatment options reflects it: qualifying combinations ranked and labeled, weaker evidence in considerations or Not recommended, or a line saying none applies.
 - [ ] Every option, "not indicated" item and trial has a reference, and every reference is used.
