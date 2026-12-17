@@ -22,7 +22,7 @@ export type SvPredictionOutcome =
     | { status: 'ready'; observations: FhirObservation[]; genes: string[]; incomplete: boolean }
     | { status: 'unavailable'; reason: string };
 
-// An error the predictor gives that a retry won't fix: the row refused (400), or the genes not found (502)
+// An error the predictor gives; a retry won't fix a refused row (400), but may outlast a genomics server outage (502)
 class SvPredictionError extends Error {
     constructor(message: string, readonly retryable: boolean) {
         super(message);
@@ -48,7 +48,7 @@ async function requestBundle(build: string, vcf: string, tumorType?: string): Pr
     });
     const payload = await response.json().catch(() => ({})) as { bundle?: { entry?: { resource?: FhirObservation }[] }; error?: string };
     if (response.status === 502) {
-        throw new SvPredictionError(`The genomics server couldn't find the genes for this variant. ${payload.error ?? ''}`.trim(), false);
+        throw new SvPredictionError(`The genomics server was unavailable. ${payload.error ?? ''}`.trim(), true);
     }
     if (!response.ok) {
         throw new SvPredictionError(payload.error ?? `Prediction request failed (${response.status})`, response.status !== 400);
@@ -64,7 +64,7 @@ function sortForDisplay(observations: FhirObservation[]) {
 
 function toOutcome(shown: FhirObservation[], isGeneSearch: boolean, searchTerm: string, incomplete: boolean): SvPredictionOutcome {
     if (shown.length === 0) {
-        // e.g. an inversion's prediction covers only genes near a breakpoint
+        // The predictor reported no gene, or not the searched one
         return {
             status: 'unavailable',
             reason: isGeneSearch

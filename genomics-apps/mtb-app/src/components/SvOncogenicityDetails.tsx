@@ -52,22 +52,9 @@ function EvidenceCard({ title, titleLabel, value, valueLabel, details }: { title
     );
 }
 
-// One gene: a card per rule tested; a gene no rule applies to (e.g. not a cancer gene) gets one card with the reason
+// One gene: a card per rule (the predictor reports both rules for every gene)
 function geneCards(observation: FhirObservation) {
-    const rules = getSvRuleOutcomes(observation);
-    if (rules.length === 0) {
-        return [(
-            <EvidenceCard
-                key="reason"
-                titleLabel="Evidence line"
-                title="Rules tested"
-                valueLabel="Criterion satisfied"
-                value="None apply"
-                details={getConceptNarrativeText(observation.interpretation)}
-            />
-        )];
-    }
-    return rules.map((rule) => (
+    return getSvRuleOutcomes(observation).map((rule) => (
         <EvidenceCard
             key={rule.rule}
             titleLabel="Evidence line"

@@ -12,28 +12,32 @@ async function fetchJsonResponse(url: string) {
     return response;
 }
 
-// The predictor's released version is read from its public repository, not from the predictor server, so it costs
-// no wait on the server's cold start. Render deploys the predictor from main, so this is the deployed version (for
-// the few minutes a deploy takes, it can be ahead of it).
-const PREDICTOR_VERSION_FILE_URL = 'https://raw.githubusercontent.com/rhdolin/oncogenicity-predictor/main/app/version.py';
+// The predictor's released version is its latest GitHub release, not the version of the code on main: work in progress,
+// which Render also deploys, doesn't count until it is released. Read from GitHub, not the predictor server, so it costs
+// no wait on the server's cold start.
+const PREDICTOR_LATEST_RELEASE_URL = 'https://api.github.com/repos/rhdolin/oncogenicity-predictor/releases/latest';
 const PREDICTOR_VERSION_CACHE_MS = 10 * 60 * 1000;
 
 let cachedPredictorVersion: { version: string; fetchedAt: number } | null = null;
 
-// The predictor's released version (ALGORITHM_VERSION in app/version.py, e.g. "2.0.0"), kept for 10 minutes
+// The predictor's released version (its latest GitHub release's tag without the "v", e.g. "2.0.0"), kept for 10 minutes
 export async function fetchReleasedPredictorVersion() {
     if (cachedPredictorVersion && Date.now() - cachedPredictorVersion.fetchedAt < PREDICTOR_VERSION_CACHE_MS) {
         return cachedPredictorVersion.version;
     }
 
-    const response = await fetch(PREDICTOR_VERSION_FILE_URL, { cache: 'no-store' });
+    const response = await fetch(PREDICTOR_LATEST_RELEASE_URL, {
+        cache: 'no-store',
+        headers: { Accept: 'application/vnd.github+json' },
+    });
     if (!response.ok) {
         throw new Error(`Request failed: ${response.status} ${response.statusText}`);
     }
 
-    const version = /^ALGORITHM_VERSION\s*=\s*["']([^"']+)["']/m.exec(await response.text())?.[1];
+    const tag = (await response.json() as { tag_name?: string }).tag_name;
+    const version = tag?.replace(/^v/, '');
     if (!version) {
-        throw new Error("The predictor's version file has no ALGORITHM_VERSION");
+        throw new Error("The predictor's latest release has no tag");
     }
 
     cachedPredictorVersion = { version, fetchedAt: Date.now() };
@@ -78,7 +82,7 @@ export async function fetchPredictionObservation(variant: string, tumorType?: st
 
 /**
  * The predictor's Bundle for one structural variant: one Observation per gene the SV reaches. HTTP 400 (the row is
- * refused) and 502 (the genomics server couldn't find the genes) come back as a PredictorRequestError.
+ * refused) and 502 (the genomics server was unavailable) come back as a PredictorRequestError.
  */
 export async function fetchSvPredictionBundle(build: string, vcf: string, tumorType?: string) {
     const params = new URLSearchParams({ build, vcf });

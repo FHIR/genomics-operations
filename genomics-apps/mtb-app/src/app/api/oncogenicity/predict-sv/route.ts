@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ bundle });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
-        // The predictor's 400 (row refused) and 502 (genomics server couldn't find the genes) are passed on
+        // The predictor's 400 (row refused) and 502 (genomics server unavailable) are passed on
         return NextResponse.json({ error: message }, { status: error instanceof PredictorRequestError ? error.status : 500 });
     }
 }

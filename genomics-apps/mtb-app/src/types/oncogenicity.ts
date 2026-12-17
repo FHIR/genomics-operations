@@ -227,7 +227,7 @@ export function getPredictorVersionLabel(observation?: FhirObservation) {
 }
 
 function majorMinor(version: string) {
-    const [major = '0', minor = '0'] = version.split('-')[0].split('.');
+    const [major = '0', minor = '0'] = version.split(/[-+]/)[0].split('.');
     return [Number(major) || 0, Number(minor) || 0];
 }
 
