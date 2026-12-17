@@ -5,7 +5,6 @@ import {
     getSvClassification,
     getSvGaugeKind,
     SV_CLASS_POSSIBLY_ONCOGENIC,
-    ONCOGENICITY_RETRY_DELAYS_MS,
     ONCOGENICITY_SLOW_REQUEST_MS,
     OncogenicityPredictionResult,
 } from '@/types/oncogenicity';
@@ -49,9 +48,9 @@ export default function OncogenicityPredictionCell({
 
     if (result.status === 'loading') {
         const loadingMessage = result.retryAttempt
-            ? `Annotation failed, retrying (${result.retryAttempt} of ${ONCOGENICITY_RETRY_DELAYS_MS.length})...`
+            ? 'Prediction failed, retrying...'
             : isSlow
-                ? 'Waking up prediction server, this can take up to a minute...'
+                ? 'Computing prediction, this can take up to a minute...'
                 : 'Computing...';
 
         return (

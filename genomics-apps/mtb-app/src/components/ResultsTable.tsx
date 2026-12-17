@@ -28,7 +28,6 @@ import {
   getPredictorVersionLabel,
   hasRetrievalErrors,
   isPredictionOutOfDate,
-  ONCOGENICITY_RETRY_DELAYS_MS,
   ONCOGENICITY_SLOW_REQUEST_MS,
   OncogenicityPredictionResult,
   runWithRetries,
@@ -960,9 +959,9 @@ export default function ResultsTable({
   const evidenceStatus = selectedOncogenicityResult?.evidenceStatus;
   const evidenceButtonLabel = evidenceStatus === 'loading'
     ? selectedOncogenicityResult?.evidenceRetryAttempt
-      ? `Retrying (${selectedOncogenicityResult.evidenceRetryAttempt} of ${ONCOGENICITY_RETRY_DELAYS_MS.length})...`
+      ? 'Retrying...'
       : isEvidenceSlow
-        ? 'Waking up prediction server, this can take up to a minute...'
+        ? 'Loading evidence, this can take up to a minute...'
         : 'Loading evidence...'
     : evidenceStatus === 'ready'
       ? 'Evidence loaded below'

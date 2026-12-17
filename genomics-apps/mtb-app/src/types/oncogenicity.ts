@@ -84,10 +84,11 @@ export interface OncogenicityPredictionResult {
     evidenceError?: string;
 }
 
-// Wait before each automatic retry; the array length is the number of retries
-export const ONCOGENICITY_RETRY_DELAYS_MS = [1000, 2000, 4000];
+// Wait before each automatic retry; the array length is the number of retries. One: the predictor already retries
+// VEP and the genomics server itself, and each retry here can take as long as the first attempt.
+export const ONCOGENICITY_RETRY_DELAYS_MS = [2000];
 
-// After this long, a pending request is assumed to be waiting on a cold start of the predictor server
+// After this long, a pending request is shown as slow: a first VEP annotation or a cold start of the predictor server
 export const ONCOGENICITY_SLOW_REQUEST_MS = 8000;
 
 export async function runWithRetries<T>(
