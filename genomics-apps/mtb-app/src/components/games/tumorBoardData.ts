@@ -38,6 +38,8 @@
 //     https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12391116/  (review)
 //     https://pmc.ncbi.nlm.nih.gov/articles/PMC9279152        (colorectal persister lineages)
 //     https://www.nature.com/articles/ncomms10690             (EGFR-lung drug-tolerant state)
+//   Resistant-clone decay off treatment (the fitness cost)
+//     https://pmc.ncbi.nlm.nih.gov/articles/PMC6657008  (Parseghian 2019, Ann Oncol; 4.4-month half-life)
 //   Larotrectinib PFS and TRK resistance
 //     https://pmc.ncbi.nlm.nih.gov/articles/PMC8457788  (pooled analysis)
 //     https://pmc.ncbi.nlm.nih.gov/articles/PMC6859818  (resistance mechanisms)
@@ -277,7 +279,7 @@ export const HOLIDAY: Drug = {
   defeatedBy: [],
   toxPerWeek: -3,
   cnsPenetrant: true,
-  note: 'Toxicity recovers and persisters revert, but every clone grows',
+  note: 'Toxicity recovers, persisters revert, and resistant clones lose ground to the sensitive bulk \u2014 but every clone grows',
 };
 
 /**
@@ -303,6 +305,30 @@ export const MAX_RADIATION_COURSES = 3;
  * metastasis appears; after that the disease behaves like any other metastatic disease.
  * https://pmc.ncbi.nlm.nih.gov/articles/PMC5565227  (recurrence patterns after curative resection)
  */
+/**
+ * What a resistant clone gives up in growth rate to carry its resistance, as a fraction. This is the
+ * parameter that makes a treatment holiday mean something: off drug, the sensitive bulk outgrows the
+ * resistant clones and their share of the tumor falls, which is why anti-EGFR re-challenge works.
+ *
+ * Set from the one place this has been measured in patients. Parseghian 2019 tracked RAS and EGFR
+ * mutant allele fraction in ctDNA after anti-EGFR withdrawal in colorectal cancer and found
+ * exponential decay with a cumulative half-life of 4.4 months (~19 weeks), validated at 4.3 months in
+ * a separate 73-patient cohort. The value is tuned so the simulation reproduces that 19 weeks, the
+ * same way BASE_KILL is tuned to reproduce published PFS. Analytically a cost of 0.37 would give 19
+ * weeks for a colorectal liver metastasis, from half-life = ln2 / (weekly growth rate x cost), but a
+ * tumor regrowing off treatment is crowded, which slows the growth difference the decay depends on;
+ * measured in a played-out game, 0.5 lands on 19 weeks and 0.37 on 25.
+ * The same cost gives a slower decay in a slow-growing tumor, which is a consequence of the mechanism
+ * rather than a separate assumption: the clone is outgrown, not killed.
+ *
+ * Applied only off treatment. Charging it under drug as well pushed first-line FOLFIRI past five years
+ * without progression, because it is the resistant clone's growth that drives the tumor back over its
+ * nadir. It is also double counting: under drug the clone's advantage is already that it survives the
+ * kill, and the published cost is a disadvantage measured in the absence of therapy.
+ * https://pmc.ncbi.nlm.nih.gov/articles/PMC6657008
+ */
+export const RESISTANCE_FITNESS_COST = 0.5;
+
 export const LOCALIZED_SEED_MULTIPLIER = 0.06;
 
 export const OLIGOMETASTATIC_LIMIT = 5;

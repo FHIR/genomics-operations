@@ -47,6 +47,7 @@ import {
   TOTAL_WEEKS,
   TOXICITY_WARNING,
   LOCALIZED_SEED_MULTIPLIER,
+  RESISTANCE_FITNESS_COST,
   LETHAL_BURDEN_CELLS,
   BURDEN_WARNING_CELLS,
   CNS_LETHAL_DIAMETER_CM,
@@ -56,7 +57,6 @@ import {
 // the value sets how often resistance appears before treatment starts rather than after.
 const MUTATION_RATE = 2e-8;
 // A resistant clone pays a small growth penalty, so sensitive cells regain ground off treatment
-const RESISTANCE_FITNESS_COST = 0.1;
 // Weekly chance of seeding a new metastasis, per unit of growing tumor
 const SEED_RATE = 0.0016;
 // How much resistance pre-dates treatment is set per mechanism in tumorBoardData, and drawn
@@ -498,7 +498,11 @@ export function stepWeek(state: GameState, options: StepOptions): GameState {
           if (founder) lesion.cells[founder.id] = (lesion.cells[founder.id] ?? 0) + reverting;
         }
       } else {
-        survivors *= weeklyGrowthFactor(lesion.doublingDays, clone.fitnessCost, crowdingFactor);
+        // The cost of resistance is a competitive disadvantage in the ABSENCE of therapy: that is the
+        // condition Parseghian measured it under, and how adaptive-therapy models define it. Under
+        // drug the resistant clone's advantage is already modelled as surviving the kill, so charging
+        // it growth on top would count the same thing twice and stall progression.
+        survivors *= weeklyGrowthFactor(lesion.doublingDays, onTreatment ? 0 : clone.fitnessCost, crowdingFactor);
       }
       lesion.cells[cloneId] = survivors;
     }
