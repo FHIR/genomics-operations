@@ -5,8 +5,8 @@
  * a time. Sites and prior treatment come from the record; sizes, subclones and everything that happens
  * next are simulated. It is a game, not a prediction, and says so on every screen.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Pause, Play, RotateCcw } from 'lucide-react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
 import {
   type Drug,
   ALLOWED_COMBINATIONS,
@@ -95,6 +95,8 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
   const [zoom, setZoom] = useState<string | null>(null);
   const [reviewWeek, setReviewWeek] = useState<number | null>(null);
   const [mullerMode, setMullerMode] = useState<MullerMode>('share');
+  // Which chart, if any, is expanded to the full width of its row
+  const [expanded, setExpanded] = useState<'ctdna' | 'clones' | 'masses' | null>(null);
   const [radiationTarget, setRadiationTarget] = useState<string | null>(null);
   const [best, setBest] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -104,6 +106,14 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
   // No reset effect here on purpose: GamesView is keyed on the patient, so a different patient remounts
   // this component with a fresh board. Resetting on the scenario object's identity instead would throw
   // a game away whenever the memo recomputed.
+
+  // Escape closes the expanded chart, as a dialog should
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setExpanded(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [expanded]);
 
   // The tab stays mounted while you look at another one, so a game in progress survives. Its clock must
   // not, or weeks would pass out of sight.
@@ -164,6 +174,9 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
     };
   }, [state, reviewWeek]);
   const showTruth = groundTruth;
+  // Drawn on a dark field unless ground truth is on. Declared here because the chart definitions
+  // below reference it; leaving it further down put it in the temporal dead zone and threw.
+  const dark = !showTruth;
 
   const lenses = useMemo(() => lensViews(shown, colors, showTruth), [shown, colors, showTruth]);
   const scanSizes = useMemo(() => lastScanSizes(shown), [shown]);
@@ -225,6 +238,194 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
     return set;
   }, [picked, scenario.cancerType]);
   const soloPick = picked.length === 1 ? catalog.find((drug) => drug.id === picked[0]) : undefined;
+
+  // The three charts, defined once and rendered either in the row or in the expanded overlay
+  type ChartId = 'ctdna' | 'clones' | 'masses';
+  interface ChartPanel { id: ChartId; title: string; badge?: ReactNode; note: ReactNode; controls?: ReactNode; body: ReactNode }
+
+  const charts: ChartPanel[] = [
+    {
+      id: 'ctdna',
+      title: 'ctDNA, weekly',
+      note: 'variant fraction in plasma \u00b7 detection floor 0.1%',
+      body: (
+        <>
+        <svg viewBox={`0 0 ${CTDNA_BOX.width} ${CTDNA_BOX.height}`} className="mt-1.5 h-auto w-full" role="img" aria-label="ctDNA over time, one line per clone that sheds a marker">
+          <g stroke="#e2e8f0" strokeWidth="1">
+            {ctdna.ticks.map((tick) => <line key={tick.label} x1={CTDNA_BOX.left} y1={tick.y} x2={CTDNA_BOX.right} y2={tick.y} />)}
+          </g>
+          <g fontSize="10" fill="#64748b">
+            {ctdna.ticks.map((tick) => <text key={tick.label} x="8" y={tick.y + 3}>{tick.label}</text>)}
+            <text x={CTDNA_BOX.left} y="168">wk 0</text>
+            {shown.history.length > 1
+              ? <text x={CTDNA_BOX.right - 28} y="168">wk {shown.history.length - 1}</text>
+              : null}
+          </g>
+          {ctdna.floorY !== undefined ? (
+            <>
+              <line x1={CTDNA_BOX.left} y1={ctdna.floorY} x2={CTDNA_BOX.right} y2={ctdna.floorY} stroke="#cbd5e1" strokeDasharray="2 3" />
+              <text x={CTDNA_BOX.right - 100} y={ctdna.floorY - 3} fontSize="9" fill="#94a3b8">detection floor 0.1%</text>
+            </>
+          ) : null}
+          {ctdna.lines.map((line) => (
+            <g key={line.id}>
+              <polyline points={line.points} fill="none" stroke={line.color} strokeWidth="2.5" />
+              {line.dots.map((dot, index) => <circle key={index} cx={dot.x} cy={dot.y} r="2.6" fill={line.color} />)}
+            </g>
+          ))}
+        </svg>
+        <div className="flex flex-wrap gap-x-4 text-xs text-slate-600">
+          {ctdna.lines.length
+            ? ctdna.lines.map((line) => <span key={line.id}><span style={{ color: line.color }} className="font-bold">━</span> {line.label} {line.latest.toFixed(2)}%</span>)
+            : <span className="text-slate-500">Nothing above the 0.1% floor yet.</span>}
+          {undetected.map((clone) => (
+            <span key={clone.id} className="text-slate-400">
+              <span style={{ color: colors[clone.id] }} className="font-bold">╌</span> {cloneDisplayName(clone)}: below the 0.1% floor
+            </span>
+          ))}
+          <span className="text-slate-500">Persisters carry no DNA marker</span>
+        </div>
+        </>
+      ),
+    },
+    ...(usedGroundTruth || finished ? [{
+      id: 'clones' as const,
+      title: 'Clone history',
+      badge: (
+        <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[11px] font-semibold text-orange-900">
+          {finished && !usedGroundTruth ? 'end of game' : 'ground truth'}
+        </span>
+      ),
+      note: mullerMode === 'share'
+        ? 'each band is a clone\u2019s share \u2014 shows a takeover before it shows as growth'
+        : 'height is total tumor, each band a clone\u2019s share \u2014 \u201csmaller but worse\u201d is a narrowing shape one band takes over',
+      controls: (
+        <div className="flex rounded-lg bg-slate-100 p-0.5" role="group" aria-label="Clone history scale">
+          {(['share', 'burden'] as MullerMode[]).map((mode) => (
+            <button key={mode} type="button" onClick={() => setMullerMode(mode)} aria-pressed={mullerMode === mode} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold capitalize ${mullerMode === mode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>{mode}</button>
+          ))}
+        </div>
+      ),
+      body: (
+        <>
+      {muller.bands.length ? (
+        <>
+          <svg viewBox={`0 0 ${MULLER_BOX.width} ${MULLER_BOX.height}`} className="h-auto w-full" role="img" aria-label={`Muller plot: ${muller.bands.map((band) => `${band.label} ${Math.round(band.share * 100)}%`).join(', ')} at week ${state.week}`}>
+            <g stroke="#e2e8f0" strokeWidth="1">
+              {muller.yTicks.map((tick) => (
+                <g key={tick.label}>
+                  <line x1={MULLER_BOX.left} y1={tick.y} x2={MULLER_BOX.right} y2={tick.y} />
+                  {tick.mirrorY !== undefined ? <line x1={MULLER_BOX.left} y1={tick.mirrorY} x2={MULLER_BOX.right} y2={tick.mirrorY} /> : null}
+                </g>
+              ))}
+            </g>
+            {muller.bands.map((band) => <path key={band.id} d={band.path} fill={band.color} opacity="0.92" />)}
+            {/* The sampled weeks on each band's upper edge, so the shape reads as data and not as a smooth curve */}
+            {muller.bands.map((band) => (
+              <g key={`dots-${band.id}`}>
+                {band.dots.map((dot, index) => (
+                  <circle key={index} cx={dot.x} cy={dot.y} r="1.9" fill={dark ? '#0f172a' : '#fff'} stroke={band.color} strokeWidth="1.1" />
+                ))}
+              </g>
+            ))}
+            <g fontSize="10" fill="#64748b">
+              {muller.yTicks.map((tick) => <text key={tick.label} x={MULLER_BOX.left - 6} y={tick.y + 3} textAnchor="end">{tick.label}</text>)}
+              {muller.xTicks.map((tick) => <text key={tick.label} x={tick.x} y={MULLER_BOX.bottom + 20} textAnchor="middle">{tick.label}</text>)}
+            </g>
+            {muller.markers.map((marker) => (
+              <g key={marker.label + marker.x}>
+                <line x1={marker.x} y1={MULLER_BOX.top} x2={marker.x} y2={MULLER_BOX.bottom} stroke="#0f172a" strokeWidth="1" strokeDasharray="3 3" />
+                <text x={marker.x + 3} y={MULLER_BOX.top + 9} fontSize="9" fontWeight="700" fill="#0f172a">{marker.label}</text>
+              </g>
+            ))}
+            <line x1={MULLER_BOX.left} y1={MULLER_BOX.bottom} x2={MULLER_BOX.right} y2={MULLER_BOX.bottom} stroke="#cbd5e1" />
+          </svg>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+            {muller.bands.map((band) => (
+              <span key={band.id} className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: band.color }} />
+                {band.label} <strong className="tabular-nums">{Math.round(band.share * 100)}%</strong>
+              </span>
+            ))}
+            {muller.markers.length ? <span className="text-slate-500">Dashed rules mark where you changed line.</span> : null}
+            <span className="text-slate-500">Rings are sampled weeks; the makeup is recomputed every week.</span>
+            {mullerMode === 'burden' ? <span className="text-slate-500">Each pair of rules encloses that much tumor; peak so far {formatVolume(muller.peakVolume)} cm³.</span> : null}
+          </div>
+        </>
+      ) : <p className="mt-1 text-xs text-slate-500">Play a few weeks and the clone history appears here.</p>}
+        </>
+      ),
+    }] : []),
+    {
+      id: 'masses',
+      title: 'Mass sizes',
+      note: 'one line per mass, at each scan \u2014 where one mass growing against the trend shows up',
+      body: (
+        <>
+      {tracks.tracks.length ? (
+        <>
+          <svg viewBox={`0 0 ${TRACK_BOX.width} ${TRACK_BOX.height}`} className="h-auto w-full" role="img" aria-label={`Mass sizes by scan: ${tracks.tracks.map((track) => `${track.label} ${track.latest.toFixed(1)} cm`).join(', ')}`}>
+            <g stroke="#e2e8f0" strokeWidth="1">
+              {tracks.yTicks.map((tick) => <line key={tick.label} x1={TRACK_BOX.left} y1={tick.y} x2={TRACK_BOX.right} y2={tick.y} />)}
+            </g>
+            {tracks.progressions.map((marker, index) => (
+              <line key={index} x1={marker.x} y1={TRACK_BOX.top} x2={marker.x} y2={TRACK_BOX.bottom} stroke="#f43f5e" strokeWidth="1" strokeDasharray="3 3" />
+            ))}
+            <g fontSize="10" fill="#64748b">
+              {tracks.yTicks.map((tick) => <text key={tick.label} x={TRACK_BOX.left - 6} y={tick.y + 3} textAnchor="end">{tick.label}</text>)}
+              {tracks.xTicks.map((tick) => <text key={tick.label} x={tick.x} y={TRACK_BOX.bottom + 18} textAnchor="middle">{tick.label}</text>)}
+            </g>
+            {tracks.tracks.map((track) => (
+              <g key={track.id}>
+                <polyline points={track.points} fill="none" stroke={track.color} strokeWidth="2.5" />
+                {track.dots.map((dot, index) => <circle key={index} cx={dot.x} cy={dot.y} r="3.2" fill={dark ? '#0f172a' : '#fff'} stroke={track.color} strokeWidth="1.6" />)}
+              </g>
+            ))}
+          </svg>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+            {tracks.tracks.map((track) => (
+              <span key={track.id} className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: track.color }} />
+                {track.label} <strong className="tabular-nums">{track.latest.toFixed(1)} cm</strong>
+                <span className={track.change > 0.2 ? 'text-rose-700' : track.change < -0.3 ? 'text-emerald-700' : 'text-slate-500'}>
+                  ({track.change >= 0 ? '+' : '−'}{Math.abs(Math.round(track.change * 100))}%{track.appearedWeek > 0 ? `, new at wk ${track.appearedWeek}` : ''})
+                </span>
+              </span>
+            ))}
+            {tracks.progressions.length ? <span className="text-slate-500">Dashed red marks a scan called progression.</span> : null}
+            <span className="text-slate-500">Rings are scans; nothing is measured between them.</span>
+          </div>
+        </>
+      ) : <p className="mt-1 text-xs text-slate-500">The first scan is at week {SCAN_INTERVAL_WEEKS}; sizes appear once there are two to compare.</p>}
+        </>
+      ),
+    },
+  ];
+  const expandedChart = charts.find((chart) => chart.id === expanded) ?? null;
+
+  // Title left, controls and the expand toggle pinned right, the explanatory note on its own line.
+  // Putting the note in the same flex row was what pushed each chart's button to a different place.
+  const chartHeader = (chart: ChartPanel, inModal: boolean) => (
+    <div className="mb-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <h4 className="text-[15px] font-bold text-slate-900">{chart.title}</h4>
+        {chart.badge}
+        <div className="ml-auto flex items-center gap-1.5">
+          {chart.controls}
+          <button
+            type="button"
+            onClick={() => setExpanded(inModal ? null : chart.id)}
+            title={inModal ? 'Close' : `Expand ${chart.title}`}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-500 hover:border-slate-900 hover:text-slate-900"
+          >
+            {inModal ? <Minimize2 size={12} aria-hidden="true" /> : <Maximize2 size={12} aria-hidden="true" />}
+            {inModal ? 'Close' : 'Expand'}
+          </button>
+        </div>
+      </div>
+      <p className="mt-0.5 text-xs text-slate-500">{chart.note}</p>
+    </div>
+  );
 
   const togglePick = (id: string) => {
     setPicked((current) => {
@@ -304,11 +505,11 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
     setRunning(false);
     setZoom(null);
     setReviewWeek(null);
+    setExpanded(null);
     setUsedGroundTruth(false);
     setGroundTruth(false);
   };
 
-  const dark = !groundTruth;
   return (
     <div className="space-y-3.5">
       <div className="flex items-center gap-2.5 rounded-xl bg-amber-100 px-3.5 py-2 text-[13px] font-medium text-amber-900">
@@ -345,8 +546,8 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
           <p>
             <strong className="text-slate-800">The ground-truth view is cheating, gently.</strong> By default you see what a scan
             and a blood test would show, which is all a tumor board ever has. Ground truth reveals the real subclone makeup of every
-            mass and its size this week, rather than the last scan&rsquo;s measurements; no test can do that, so using it marks the game
-            assisted.
+            mass and its size this week, rather than the last scan&rsquo;s measurements, and it unlocks the Clone history panel; no test can
+            do any of that, so using it marks the game assisted. Once you have, the panel stays available whether the switch is on or off.
           </p>
         </div>
       </details>
@@ -427,7 +628,7 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
         <section className="flex min-w-[380px] flex-1 flex-col gap-2.5 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
           <div className="flex items-center gap-2.5">
             <h4 className="text-[15px] font-bold text-slate-900">Body</h4>
-            <div className="ml-auto flex rounded-lg bg-slate-100 p-0.5" role="group" aria-label="What the body view shows">
+            <div className="ml-auto flex rounded-lg bg-slate-100 p-0.5" role="group" aria-label="What the game shows you: the last scan, or the ground truth behind it">
               <button type="button" onClick={() => setGroundTruth(false)} aria-pressed={!showTruth} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold ${!showTruth ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>
                 Last scan{lastScan ? ` · week ${lastScan.week}` : ''}
               </button>
@@ -450,7 +651,7 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
           ) : null}
 
           {zoomLesion ? (
-            <svg viewBox="0 0 400 330" className="h-auto w-full rounded-xl" style={{ background: dark ? '#0f172a' : '#f8fafc' }} role="img" aria-label={`${zoomLesion.label} magnified`}>
+            <svg viewBox="0 0 400 330" className="h-auto max-h-[46vh] w-full rounded-xl" style={{ background: dark ? '#0f172a' : '#f8fafc' }} role="img" aria-label={`${zoomLesion.label} magnified`}>
               <circle cx="140" cy="165" r="130" fill={dark ? '#1e293b' : '#fff'} stroke="#64748b" strokeWidth="2" />
               {zoomDots.map((dot, index) => (dot.square
                 ? <rect key={index} x={dot.x - 3.1} y={dot.y - 3.1} width="6.2" height="6.2" rx="1" fill={dot.fill} />
@@ -462,7 +663,7 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
                 : <text x="290" y="82" fontSize="9" fill="#94a3b8">Clones hidden on scan.</text>}
             </svg>
           ) : (
-            <svg viewBox="0 0 400 330" className="h-auto w-full rounded-xl" style={{ background: dark ? '#0f172a' : '#f8fafc' }} role="img" aria-label="Body with a magnified lens for each mass, showing its cells colored by subclone">
+            <svg viewBox="0 0 400 330" className="h-auto max-h-[46vh] w-full rounded-xl" style={{ background: dark ? '#0f172a' : '#f8fafc' }} role="img" aria-label="Body with a magnified lens for each mass, showing its cells colored by subclone">
               <g transform="translate(80 -10)">
                 <g fill={dark ? '#1e293b' : '#fff'} stroke={dark ? '#475569' : '#cbd5e1'} strokeWidth="1.5">
                   <circle cx="120" cy="42" r="26" />
@@ -519,283 +720,178 @@ export default function TumorBoardChallenge({ scenario, active }: { scenario: Sc
             Masses differ from each other because most metastases are founded by a single clone, so one can be almost entirely
             resistant while its neighbour is barely touched.
           </p>
+          <p className="text-[11px] text-slate-500">This switch governs the Clone history panel below as well as the picture above.</p>
           {usedGroundTruth ? <div className="rounded-lg bg-orange-100 px-2.5 py-1.5 text-xs text-orange-900">Ground truth was used: this game is marked assisted.</div> : null}
         </section>
 
-        <div className="flex min-w-[400px] flex-1 flex-col gap-3.5">
-          <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-            <div className="flex items-baseline gap-2">
-              <h4 className="text-[15px] font-bold text-slate-900">ctDNA, weekly</h4>
-              <span className="text-xs text-slate-500">variant fraction in plasma · detection floor 0.1%</span>
-            </div>
-            <svg viewBox={`0 0 ${CTDNA_BOX.width} ${CTDNA_BOX.height}`} className="mt-1.5 h-auto w-full" role="img" aria-label="ctDNA over time, one line per clone that sheds a marker">
-              <g stroke="#e2e8f0" strokeWidth="1">
-                {ctdna.ticks.map((tick) => <line key={tick.label} x1={CTDNA_BOX.left} y1={tick.y} x2={CTDNA_BOX.right} y2={tick.y} />)}
-              </g>
-              <g fontSize="10" fill="#64748b">
-                {ctdna.ticks.map((tick) => <text key={tick.label} x="8" y={tick.y + 3}>{tick.label}</text>)}
-                <text x={CTDNA_BOX.left} y="168">wk 0</text>
-                {shown.history.length > 1
-                  ? <text x={CTDNA_BOX.right - 28} y="168">wk {shown.history.length - 1}</text>
-                  : null}
-              </g>
-              {ctdna.floorY !== undefined ? (
-                <>
-                  <line x1={CTDNA_BOX.left} y1={ctdna.floorY} x2={CTDNA_BOX.right} y2={ctdna.floorY} stroke="#cbd5e1" strokeDasharray="2 3" />
-                  <text x={CTDNA_BOX.right - 100} y={ctdna.floorY - 3} fontSize="9" fill="#94a3b8">detection floor 0.1%</text>
-                </>
-              ) : null}
-              {ctdna.lines.map((line) => (
-                <g key={line.id}>
-                  <polyline points={line.points} fill="none" stroke={line.color} strokeWidth="2.5" />
-                  {line.dots.map((dot, index) => <circle key={index} cx={dot.x} cy={dot.y} r="2.6" fill={line.color} />)}
-                </g>
-              ))}
-            </svg>
-            <div className="flex flex-wrap gap-x-4 text-xs text-slate-600">
-              {ctdna.lines.length
-                ? ctdna.lines.map((line) => <span key={line.id}><span style={{ color: line.color }} className="font-bold">━</span> {line.label} {line.latest.toFixed(2)}%</span>)
-                : <span className="text-slate-500">Nothing above the 0.1% floor yet.</span>}
-              {undetected.map((clone) => (
-                <span key={clone.id} className="text-slate-400">
-                  <span style={{ color: colors[clone.id] }} className="font-bold">╌</span> {cloneDisplayName(clone)}: below the 0.1% floor
-                </span>
-              ))}
-              <span className="text-slate-500">Persisters carry no DNA marker</span>
-            </div>
-          </section>
-
-          <section className="flex flex-col gap-2.5 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-            <div className="flex items-baseline gap-2">
-              <h4 className="text-[15px] font-bold text-slate-900">Treatment for week {state.week + 1}</h4>
-              <span className="text-xs text-slate-500">
-                {soloPick && partners.size
-                  ? `${soloPick.name} chosen — the outlined drug${partners.size > 1 ? 's' : ''} below can be added to it`
-                  : soloPick
-                    ? `${soloPick.name} chosen — it has no partner here, so anything else you pick replaces it`
-                    : 'up to two, where the pair is one that is actually given'}
-              </span>
-            </div>
-            <div className="grid max-h-[46vh] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-              {catalog.map((drug) => {
-                const on = picked.includes(drug.id);
-                const current = state.treatment.includes(drug.id);
-                const tag = SOURCE_TAG[drug.source] ?? SOURCE_TAG.soc;
-                const blocked = drug.id === 'radiation' ? radiationBlocked : null;
-                const tol = tolerance(drug);
-                const combinable = partners.has(drug.id);
-                return (
-                  <button
-                    key={drug.id}
-                    type="button"
-                    onClick={() => togglePick(drug.id)}
-                    aria-pressed={on}
-                    disabled={finished || blocked !== null}
-                    title={blocked ?? undefined}
-                    className={`rounded-xl border px-2.5 py-2 text-left disabled:opacity-50 ${
-                      on ? 'border-2 border-sky-600 bg-sky-50'
-                        : combinable ? 'border-2 border-emerald-500 bg-emerald-50'
-                          : 'border-slate-300 bg-white'}`}
-                  >
-                    <span className="flex justify-between gap-1.5 text-sm font-semibold text-slate-900">
-                      <span>{drug.name}</span>
-                      <span
-                        className={`text-[11px] font-medium ${tol?.tone === 'bad' ? 'text-rose-700' : tol?.tone === 'good' ? 'text-emerald-700' : 'text-slate-500'}`}
-                        title={tol?.detail}
-                      >
-                        {drug.id === 'radiation'
-                          ? `toxicity +${RADIATION_TOXICITY}%/course · ${MAX_RADIATION_COURSES - state.radiationCourses} left`
-                          : tol?.short}
-                      </span>
-                    </span>
-                    <span className="mt-1 block">
-                      <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${tag.className}`}>
-                        {tag.label}{drug.evidence ? ` · level ${drug.evidence}` : ''}{drug.resistanceOnReport ? ' · resistance' : ''}
-                      </span>
-                      {current ? <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800">on it now</span> : null}
-                      {combinable ? <span className="ml-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">+ can be added</span> : null}
-                    </span>
-                    {drug.note ? <span className="mt-0.5 block text-[11px] text-slate-500">{drug.note}</span> : null}
-                    {blocked ? <span className="mt-0.5 block text-[11px] font-medium text-rose-700">{blocked}</span> : null}
-                  </button>
-                );
-              })}
-            </div>
-            {picked.includes('radiation') && irradiable.length ? (
-              <label className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
-                <strong>Aim the course at</strong>
-                <select
-                  value={radiationTarget ?? irradiable[0].id}
-                  onChange={(event) => setRadiationTarget(event.target.value)}
-                  className="rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs"
+        <section className="flex min-w-[400px] flex-1 flex-col gap-2.5 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div className="flex items-baseline gap-2">
+            <h4 className="text-[15px] font-bold text-slate-900">Treatment for week {state.week + 1}</h4>
+            <span className="text-xs text-slate-500">
+              {soloPick && partners.size
+                ? `${soloPick.name} chosen — the outlined drug${partners.size > 1 ? 's' : ''} below can be added to it`
+                : soloPick
+                  ? `${soloPick.name} chosen — it has no partner here, so anything else you pick replaces it`
+                  : 'up to two, where the pair is one that is actually given'}
+            </span>
+          </div>
+          <div className="grid min-h-[12rem] flex-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+            {catalog.map((drug) => {
+              const on = picked.includes(drug.id);
+              const current = state.treatment.includes(drug.id);
+              const tag = SOURCE_TAG[drug.source] ?? SOURCE_TAG.soc;
+              const blocked = drug.id === 'radiation' ? radiationBlocked : null;
+              const tol = tolerance(drug);
+              const combinable = partners.has(drug.id);
+              return (
+                <button
+                  key={drug.id}
+                  type="button"
+                  onClick={() => togglePick(drug.id)}
+                  aria-pressed={on}
+                  disabled={finished || blocked !== null}
+                  title={blocked ?? undefined}
+                  className={`rounded-xl border px-2.5 py-2 text-left disabled:opacity-50 ${
+                    on ? 'border-2 border-sky-600 bg-sky-50'
+                      : combinable ? 'border-2 border-emerald-500 bg-emerald-50'
+                        : 'border-slate-300 bg-white'}`}
                 >
-                  {irradiable.map((lesion) => (
-                    <option key={lesion.id} value={lesion.id}>{lesion.label} · {reportedDiameter(lesion, scanSizes, showTruth).toFixed(1)} cm</option>
-                  ))}
-                </select>
-                <span>Delivered when you advance, then spent. It costs toxicity once, and some of that never reverses.</span>
+                  <span className="flex justify-between gap-1.5 text-sm font-semibold text-slate-900">
+                    <span>{drug.name}</span>
+                    <span
+                      className={`text-[11px] font-medium ${tol?.tone === 'bad' ? 'text-rose-700' : tol?.tone === 'good' ? 'text-emerald-700' : 'text-slate-500'}`}
+                      title={tol?.detail}
+                    >
+                      {drug.id === 'radiation'
+                        ? `toxicity +${RADIATION_TOXICITY}%/course · ${MAX_RADIATION_COURSES - state.radiationCourses} left`
+                        : tol?.short}
+                    </span>
+                  </span>
+                  <span className="mt-1 block">
+                    <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${tag.className}`}>
+                      {tag.label}{drug.evidence ? ` · level ${drug.evidence}` : ''}{drug.resistanceOnReport ? ' · resistance' : ''}
+                    </span>
+                    {current ? <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800">on it now</span> : null}
+                    {combinable ? <span className="ml-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">+ can be added</span> : null}
+                  </span>
+                  {drug.note ? <span className="mt-0.5 block text-[11px] text-slate-500">{drug.note}</span> : null}
+                  {blocked ? <span className="mt-0.5 block text-[11px] font-medium text-rose-700">{blocked}</span> : null}
+                </button>
+              );
+            })}
+          </div>
+          {picked.includes('radiation') && irradiable.length ? (
+            <label className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
+              <strong>Aim the course at</strong>
+              <select
+                value={radiationTarget ?? irradiable[0].id}
+                onChange={(event) => setRadiationTarget(event.target.value)}
+                className="rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs"
+              >
+                {irradiable.map((lesion) => (
+                  <option key={lesion.id} value={lesion.id}>{lesion.label} · {reportedDiameter(lesion, scanSizes, showTruth).toFixed(1)} cm</option>
+                ))}
+              </select>
+              <span>Delivered when you advance, then spent. It costs toxicity once, and some of that never reverses.</span>
+            </label>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => advance(SPEEDS.find((entry) => entry.id === speed)?.weeks ?? 1)}
+              disabled={finished || reviewing}
+              className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              Advance
+            </button>
+            <button
+              type="button"
+              onClick={() => setRunning((value) => !value)}
+              disabled={finished || reviewing || state.awaitingDecision}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-700 disabled:opacity-50"
+            >
+              {running ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{running ? 'Pause' : 'Run'}
+            </button>
+            <div className="flex rounded-lg bg-slate-100 p-0.5" role="group" aria-label="Clock speed">
+              {SPEEDS.map((entry) => (
+                <button key={entry.id} type="button" onClick={() => setSpeed(entry.id)} aria-pressed={speed === entry.id} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold ${speed === entry.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>{entry.label}</button>
+              ))}
+            </div>
+            <button type="button" onClick={restart} className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900">
+              <RotateCcw size={14} aria-hidden="true" />Restart
+            </button>
+            {state.history.length > 1 ? (
+              <label className="flex w-full items-center gap-2 text-xs text-slate-600">
+                Review week
+                <input
+                  type="range"
+                  min={0}
+                  max={state.week}
+                  value={reviewWeek ?? state.week}
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    setReviewWeek(value >= state.week ? null : value);
+                  }}
+                  className="max-w-xs flex-1"
+                />
+                <span className="tabular-nums font-semibold">{shown.week}</span>
+                {reviewing ? (
+                  <button type="button" onClick={() => setReviewWeek(null)} className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white">
+                    Return to week {state.week}
+                  </button>
+                ) : <span className="text-slate-400">now</span>}
               </label>
             ) : null}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => advance(SPEEDS.find((entry) => entry.id === speed)?.weeks ?? 1)}
-                disabled={finished || reviewing}
-                className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                Advance
-              </button>
-              <button
-                type="button"
-                onClick={() => setRunning((value) => !value)}
-                disabled={finished || reviewing || state.awaitingDecision}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-700 disabled:opacity-50"
-              >
-                {running ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{running ? 'Pause' : 'Run'}
-              </button>
-              <div className="flex rounded-lg bg-slate-100 p-0.5" role="group" aria-label="Clock speed">
-                {SPEEDS.map((entry) => (
-                  <button key={entry.id} type="button" onClick={() => setSpeed(entry.id)} aria-pressed={speed === entry.id} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold ${speed === entry.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>{entry.label}</button>
-                ))}
-              </div>
-              <button type="button" onClick={restart} className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900">
-                <RotateCcw size={14} aria-hidden="true" />Restart
-              </button>
-              {state.history.length > 1 ? (
-                <label className="flex w-full items-center gap-2 text-xs text-slate-600">
-                  Review week
-                  <input
-                    type="range"
-                    min={0}
-                    max={state.week}
-                    value={reviewWeek ?? state.week}
-                    onChange={(event) => {
-                      const value = Number(event.target.value);
-                      setReviewWeek(value >= state.week ? null : value);
-                    }}
-                    className="max-w-xs flex-1"
-                  />
-                  <span className="tabular-nums font-semibold">{shown.week}</span>
-                  {reviewing ? (
-                    <button type="button" onClick={() => setReviewWeek(null)} className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white">
-                      Return to week {state.week}
-                    </button>
-                  ) : <span className="text-slate-400">now</span>}
-                </label>
-              ) : null}
-              <span className="w-full text-[11px] text-slate-500">The clock stops by itself on a scan that shows progression, and whenever toxicity forces a break.</span>
-            </div>
-          </section>
-        </div>
+            <span className="w-full text-[11px] text-slate-500">The clock stops by itself on a scan that shows progression, and whenever toxicity forces a break.</span>
+          </div>
+        </section>
       </div>
 
       <div className="flex flex-wrap items-stretch gap-3.5">
-      {groundTruth || finished ? (
-      <section className="min-w-[320px] flex-1 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <h4 className="text-[15px] font-bold text-slate-900">Clone history</h4>
-          <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[11px] font-semibold text-orange-900">{finished && !groundTruth ? 'end of game' : 'ground truth'}</span>
-          <span className="text-xs text-slate-500">
-            {mullerMode === 'share'
-              ? 'each band is a clone\u2019s share \u2014 shows a takeover before it shows as growth'
-              : 'height is total tumor, each band a clone\u2019s share \u2014 \u201csmaller but worse\u201d is a narrowing shape one band takes over'}
-          </span>
-          <div className="ml-auto flex rounded-lg bg-slate-100 p-0.5" role="group" aria-label="Clone history scale">
-            {(['share', 'burden'] as MullerMode[]).map((mode) => (
-              <button key={mode} type="button" onClick={() => setMullerMode(mode)} aria-pressed={mullerMode === mode} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold capitalize ${mullerMode === mode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>{mode}</button>
-            ))}
+        {charts.map((chart) => (
+          <section key={chart.id} className="flex min-w-[320px] flex-1 flex-col rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200">
+            {chartHeader(chart, false)}
+            {chart.body}
+          </section>
+        ))}
+
+        {usedGroundTruth || finished ? null : (
+        <section className="flex min-w-[320px] flex-1 flex-col gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3.5">
+          <h4 className="text-[15px] font-bold text-slate-500">Clone history</h4>
+          <p className="text-xs text-slate-500">
+            Which subclone is taking the body over, week by week. No scan or blood test shows this, so it is part of the
+            ground-truth view: revealing it marks the game assisted, and it stays available for the rest of the game.
+          </p>
+          <button
+            type="button"
+            onClick={() => { setGroundTruth(true); setUsedGroundTruth(true); }}
+            className="self-start rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-900 hover:text-slate-900"
+          >
+            Reveal it and mark this game assisted
+          </button>
+        </section>
+        )}
+      </div>
+
+      {/* The expanded chart opens over the page rather than reflowing the row, so expanding one chart
+          never changes the size of the other two. Backdrop click and Escape both close it. */}
+      {expandedChart ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${expandedChart.title}, expanded`}
+          onClick={() => setExpanded(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {chartHeader(expandedChart, true)}
+            {expandedChart.body}
           </div>
         </div>
-        {muller.bands.length ? (
-          <>
-            <svg viewBox={`0 0 ${MULLER_BOX.width} ${MULLER_BOX.height}`} className="h-auto w-full" role="img" aria-label={`Muller plot: ${muller.bands.map((band) => `${band.label} ${Math.round(band.share * 100)}%`).join(', ')} at week ${state.week}`}>
-              <g stroke="#e2e8f0" strokeWidth="1">
-                {muller.yTicks.map((tick) => (
-                  <g key={tick.label}>
-                    <line x1={MULLER_BOX.left} y1={tick.y} x2={MULLER_BOX.right} y2={tick.y} />
-                    {tick.mirrorY !== undefined ? <line x1={MULLER_BOX.left} y1={tick.mirrorY} x2={MULLER_BOX.right} y2={tick.mirrorY} /> : null}
-                  </g>
-                ))}
-              </g>
-              {muller.bands.map((band) => <path key={band.id} d={band.path} fill={band.color} opacity="0.92" />)}
-              {/* The sampled weeks on each band's upper edge, so the shape reads as data and not as a smooth curve */}
-              {muller.bands.map((band) => (
-                <g key={`dots-${band.id}`}>
-                  {band.dots.map((dot, index) => (
-                    <circle key={index} cx={dot.x} cy={dot.y} r="1.9" fill={dark ? '#0f172a' : '#fff'} stroke={band.color} strokeWidth="1.1" />
-                  ))}
-                </g>
-              ))}
-              <g fontSize="10" fill="#64748b">
-                {muller.yTicks.map((tick) => <text key={tick.label} x={MULLER_BOX.left - 6} y={tick.y + 3} textAnchor="end">{tick.label}</text>)}
-                {muller.xTicks.map((tick) => <text key={tick.label} x={tick.x} y={MULLER_BOX.bottom + 20} textAnchor="middle">{tick.label}</text>)}
-              </g>
-              {muller.markers.map((marker) => (
-                <g key={marker.label + marker.x}>
-                  <line x1={marker.x} y1={MULLER_BOX.top} x2={marker.x} y2={MULLER_BOX.bottom} stroke="#0f172a" strokeWidth="1" strokeDasharray="3 3" />
-                  <text x={marker.x + 3} y={MULLER_BOX.top + 9} fontSize="9" fontWeight="700" fill="#0f172a">{marker.label}</text>
-                </g>
-              ))}
-              <line x1={MULLER_BOX.left} y1={MULLER_BOX.bottom} x2={MULLER_BOX.right} y2={MULLER_BOX.bottom} stroke="#cbd5e1" />
-            </svg>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-              {muller.bands.map((band) => (
-                <span key={band.id} className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: band.color }} />
-                  {band.label} <strong className="tabular-nums">{Math.round(band.share * 100)}%</strong>
-                </span>
-              ))}
-              {muller.markers.length ? <span className="text-slate-500">Dashed rules mark where you changed line.</span> : null}
-              <span className="text-slate-500">Rings are sampled weeks; the makeup is recomputed every week.</span>
-              {mullerMode === 'burden' ? <span className="text-slate-500">Each pair of rules encloses that much tumor; peak so far {formatVolume(muller.peakVolume)} cm³.</span> : null}
-            </div>
-          </>
-        ) : <p className="mt-1 text-xs text-slate-500">Play a few weeks and the clone history appears here.</p>}
-      </section>
       ) : null}
-
-      <section className="min-w-[320px] flex-1 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <h4 className="text-[15px] font-bold text-slate-900">Mass sizes</h4>
-          <span className="text-xs text-slate-500">one line per mass, at each scan &mdash; where one mass growing against the trend shows up</span>
-        </div>
-        {tracks.tracks.length ? (
-          <>
-            <svg viewBox={`0 0 ${TRACK_BOX.width} ${TRACK_BOX.height}`} className="h-auto w-full" role="img" aria-label={`Mass sizes by scan: ${tracks.tracks.map((track) => `${track.label} ${track.latest.toFixed(1)} cm`).join(', ')}`}>
-              <g stroke="#e2e8f0" strokeWidth="1">
-                {tracks.yTicks.map((tick) => <line key={tick.label} x1={TRACK_BOX.left} y1={tick.y} x2={TRACK_BOX.right} y2={tick.y} />)}
-              </g>
-              {tracks.progressions.map((marker, index) => (
-                <line key={index} x1={marker.x} y1={TRACK_BOX.top} x2={marker.x} y2={TRACK_BOX.bottom} stroke="#f43f5e" strokeWidth="1" strokeDasharray="3 3" />
-              ))}
-              <g fontSize="10" fill="#64748b">
-                {tracks.yTicks.map((tick) => <text key={tick.label} x={TRACK_BOX.left - 6} y={tick.y + 3} textAnchor="end">{tick.label}</text>)}
-                {tracks.xTicks.map((tick) => <text key={tick.label} x={tick.x} y={TRACK_BOX.bottom + 18} textAnchor="middle">{tick.label}</text>)}
-              </g>
-              {tracks.tracks.map((track) => (
-                <g key={track.id}>
-                  <polyline points={track.points} fill="none" stroke={track.color} strokeWidth="2.5" />
-                  {track.dots.map((dot, index) => <circle key={index} cx={dot.x} cy={dot.y} r="3.2" fill={dark ? '#0f172a' : '#fff'} stroke={track.color} strokeWidth="1.6" />)}
-                </g>
-              ))}
-            </svg>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-              {tracks.tracks.map((track) => (
-                <span key={track.id} className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: track.color }} />
-                  {track.label} <strong className="tabular-nums">{track.latest.toFixed(1)} cm</strong>
-                  <span className={track.change > 0.2 ? 'text-rose-700' : track.change < -0.3 ? 'text-emerald-700' : 'text-slate-500'}>
-                    ({track.change >= 0 ? '+' : '−'}{Math.abs(Math.round(track.change * 100))}%{track.appearedWeek > 0 ? `, new at wk ${track.appearedWeek}` : ''})
-                  </span>
-                </span>
-              ))}
-              {tracks.progressions.length ? <span className="text-slate-500">Dashed red marks a scan called progression.</span> : null}
-              <span className="text-slate-500">Rings are scans; nothing is measured between them.</span>
-            </div>
-          </>
-        ) : <p className="mt-1 text-xs text-slate-500">The first scan is at week {SCAN_INTERVAL_WEEKS}; sizes appear once there are two to compare.</p>}
-      </section>
-      </div>
 
       <section className="rounded-2xl bg-white p-3.5 text-[13px] text-slate-700 shadow-sm ring-1 ring-slate-200">
         <strong className="mr-3">Events</strong>

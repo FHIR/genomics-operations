@@ -18,7 +18,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: password managers and similar extensions add attributes to <html>
+    // before React hydrates (LastPass adds data-lastpass-safe-prompts-active), which React reports as
+    // a mismatch. It applies to this element's own attributes only, not to the tree below it.
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>{children}</body>
     </html>
   )
