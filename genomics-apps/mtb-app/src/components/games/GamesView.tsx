@@ -36,7 +36,7 @@ export default function GamesView({ subjectId, clinicalState, crosswalk, active 
 
   const scenario = useMemo(() => {
     if (clinicalState.status !== 'loaded') return null;
-    return buildScenario(classifyClinicalRecord(clinicalState.record, crosswalk), subjectId);
+    return buildScenario(classifyClinicalRecord(clinicalState.record, crosswalk), subjectId, crosswalk);
   }, [clinicalState, crosswalk, subjectId]);
 
   return (

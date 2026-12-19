@@ -11,6 +11,7 @@
 import type { CaseSummaryData } from '@/lib/caseSummary';
 import type { Condition, CodeableConcept, FhirResource } from '@/types/fhir';
 import { conceptLabel } from '@/lib/clinicalSummary';
+import { type CrosswalkRow, mapCodingsToTumorType } from '@/cancerFilter/tumorTypeCrosswalk';
 import {
   type CancerType,
   type Drug,
@@ -44,7 +45,18 @@ export interface UnplayableScenario {
   reason: string;
 }
 
-/** Which cancer the record is about, from the primary cancer Condition's text. */
+/** The crosswalk's gene-list categories, which are the same four cancers the game covers. */
+const CATEGORY_TO_TYPE: Record<string, CancerType> = {
+  'Colorectal Cancer': 'colorectal',
+  'Hepatocellular Carcinoma': 'hcc',
+  'Non-Small Cell Lung Cancer': 'lung',
+  'Breast Cancer': 'breast',
+};
+
+/**
+ * Fallback for a primary whose codes are not in the crosswalk: the words of its text, every coding
+ * display and its body site.
+ */
 const CANCER_PATTERNS: { pattern: RegExp; type: CancerType }[] = [
   { pattern: /colorect|colon|rectal|rectum|caecum|cecum|sigmoid/i, type: 'colorectal' },
   { pattern: /hepatocellular|\bhcc\b|liver cell carcinoma/i, type: 'hcc' },
@@ -119,10 +131,21 @@ function diameterFor(site: string, random: () => number) {
   return Math.round((low + random() * (high - low)) * 10) / 10;
 }
 
-function detectCancerType(data: CaseSummaryData) {
-  const labels = data.primaryCancers.map((entry) => conceptLabel(entry.condition.code) ?? '').join(' | ');
-  const match = CANCER_PATTERNS.find((entry) => entry.pattern.test(labels));
-  return match?.type;
+/**
+ * Which cancer the record is about. By code first, through the same crosswalk the Dx dropdown uses:
+ * code.text often carries the histology alone ("Mucinous (Colloid) Carcinoma"), which names no organ.
+ */
+function detectCancerType(data: CaseSummaryData, crosswalk: CrosswalkRow[]) {
+  for (const { condition } of data.primaryCancers) {
+    const category = mapCodingsToTumorType(condition.code?.coding, crosswalk).geneListCategory;
+    if (category && CATEGORY_TO_TYPE[category]) return CATEGORY_TO_TYPE[category];
+  }
+  const words = data.primaryCancers.flatMap(({ condition }) => [
+    condition.code?.text,
+    ...(condition.code?.coding ?? []).map((coding) => coding.display),
+    ...(condition.bodySite ?? []).flatMap((site) => [site.text, ...(site.coding ?? []).map((coding) => coding.display)]),
+  ]).filter(Boolean).join(' | ');
+  return CANCER_PATTERNS.find((entry) => entry.pattern.test(words))?.type;
 }
 
 /** Mechanism families the patient has already failed, so resistance to them starts established. */
@@ -214,8 +237,8 @@ function buildCatalog(data: CaseSummaryData, cancerType: CancerType, prior: stri
   return catalog;
 }
 
-export function buildScenario(data: CaseSummaryData, mrn: string): Scenario | UnplayableScenario {
-  const cancerType = detectCancerType(data);
+export function buildScenario(data: CaseSummaryData, mrn: string, crosswalk: CrosswalkRow[]): Scenario | UnplayableScenario {
+  const cancerType = detectCancerType(data, crosswalk);
   if (!cancerType) {
     return { playable: false, reason: 'The game covers colorectal, lung, breast and hepatocellular cancer. This record is not one of them.' };
   }
