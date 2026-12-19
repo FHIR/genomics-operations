@@ -78,7 +78,7 @@ interface FhirResponse {
 
 // Utility Functions
 const isGenomicCoordinate = (input: string): boolean => /^NC_\d+\.\d+:\d+-\d+$/.test(input);
-const isGeneSymbol = (input: string): boolean => /^[A-Z0-9]+$/.test(input);
+const isGeneSymbol = (input: string): boolean => /^[A-Z0-9-]+$/.test(input);
 
 // A gene search covers the gene plus this many bases on each side, so promoter variants (e.g. TERT C228T/C250T)
 // are found. Every call for the search uses the padded range.
