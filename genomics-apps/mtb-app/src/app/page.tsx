@@ -833,11 +833,17 @@ export default function Home() {
           <SynthesisView subjectId={subjectId} linkRequest={synthesisLinkRequest} />
         </div>
 
-        {caseView === 'games' && (
-          <div className="mb-8 rounded-3xl bg-slate-100 p-3 ring-1 ring-inset ring-slate-200 sm:p-5">
-            <GamesView />
-          </div>
-        )}
+        {/* Kept mounted while hidden, so a game in progress survives a look at another tab; remounted per
+            patient so nothing carries over. Tumor Board Challenge pauses its clock while the tab is away. */}
+        <div className={caseView === 'games' ? 'mb-8 rounded-3xl bg-slate-100 p-3 ring-1 ring-inset ring-slate-200 sm:p-5' : 'hidden'}>
+          <GamesView
+            key={subjectId}
+            subjectId={subjectId}
+            clinicalState={clinicalState}
+            crosswalk={tumorTypeCrosswalk}
+            active={caseView === 'games'}
+          />
+        </div>
 
         <RegionLoader
           presetSelection={selectedPreset}

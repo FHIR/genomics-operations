@@ -53,7 +53,7 @@ The Case Summary shows what the lab chose to report, as of the report date; the 
 * **Co-occurring Variants**: Flags CIViC molecular profiles (AND combinations of variants) when the patient has every component variant, shown as a collapsible box at the top of the Tx Implications cell
 * **Pathway Diagrams**: Select variants and view them on the 10 TCGA oncogenic signaling pathways (Sanchez-Vega et al., *Cell* 2018), with oncogenes in pink, tumor suppressor genes in blue, the patient's variants outlined, and co-occurring variants connected. Each diagram and gene links out to its detailed counterpart in Reactome
 * **AI Synthesis**: a tumor-board brief per patient (reason for visit, case summary, genomic findings, cancer drivers, information gaps, ranked treatment options with trials, emerging evidence, references), with a linked table of contents. Pre-generated for the demo; see `public/data/synthesis/README.md` for how they're written
-* **Games**: Mutation Hunter (compare a coding sequence with the reference and name the variant type), Target Match (a memory game pairing genomic alterations with approved targeted therapies) and Clone Control (dose weekly treatment to keep a simulated tumor in check while resistant clones emerge). Best scores are kept in the browser's local storage. For fun and learning, not clinical guidance
+* **Games**: Mutation Hunter (compare a coding sequence with the reference and name the variant type), Target Match (a memory game pairing genomic alterations with approved targeted therapies) Clone Control (dose weekly treatment to keep a simulated tumor in check while resistant clones emerge) and Tumor Board Challenge (five years of the selected patient's cancer, played a week at a time: a whole-body view with a magnified lens on each mass, weekly ctDNA, scans every eight weeks, and a treatment list drawn from the lab report's level A/B options, standard of care and the patient's prior lines). Best scores are kept in the browser's local storage. For fun and learning, not clinical guidance. The first three games ignore the selected patient; Tumor Board Challenge takes the cancer, the metastatic sites and the prior treatments from the record and simulates everything else, so it is never a prediction for that patient. A record with no metastasis plays from the primary alone (or a local recurrence where the primary was resected) and may spread during play. Between scans the body view reports the last scan's measurements, not the simulation's current state, so the eight-week cadence means something
 * **Shareable Links**: the URL carries the patient and tab (`?mrn=<MRN>&tab=summary|genomic|imaging|synthesis|games`) and is kept current as you navigate, so the address bar can be copied to share a view; Back and Forward move between views. On the AI Synthesis tab a `#section` (e.g. `#treatment-options`) opens the synthesis at that section. Genomics Explorer searches, filters and selections aren't in the link
 * **User Experience**: Responsive design optimized for clinical workflows, tooltips and help text for complex terminology, and an in-app How to Use guide
 
@@ -93,7 +93,7 @@ src/
 │   ├── caseSummary/        # Case Summary sections, incl. ReportedVariantsSection.tsx
 │   ├── imaging/            # Imaging tab: image list and embedded IDC viewer
 │   ├── SynthesisView.tsx   # AI Synthesis tab (Markdown rendering, table of contents)
-│   ├── games/              # Games tab: Mutation Hunter, Target Match, Clone Control
+│   ├── games/              # Games tab: Mutation Hunter, Target Match, Clone Control, Tumor Board Challenge
 │   ├── sidebar/            # Filter sidebar components
 │   ├── ResultsTable.tsx    # Main results display
 │   ├── resultsTableColumns.ts  # Table column information
@@ -266,7 +266,8 @@ It asks for confirmation before deleting. It deletes only Observations with the 
 * **PatientBanner**: MRN selection, clinical status and Dx
 * **CaseSummary / ReportedVariantsSection**: The clinical record and the lab's reported variants
 * **SynthesisView**: Renders a patient's synthesis
-* **GamesView**: The Games tab's game picker; each game is its own component in `components/games/`
+* **GamesView**: The Games tab's game picker; each game is its own component in `components/games/`. It takes the selected patient's record so Tumor Board Challenge can build its board from it, and passes nothing to the other three. Like the Imaging and Synthesis tabs it is kept mounted while hidden, so a game in progress survives a look at another tab, and is keyed on the patient so nothing carries across patients; it is told when the tab is hidden so Tumor Board Challenge can stop its clock
+* **Tumor Board Challenge**: `tumorBoardData.ts` holds the published figures (doubling times, kill rates by drug class, response rate by line, ctDNA floor, persister behaviour, RECIST thresholds), `tumorBoardEngine.ts` is the pure week-by-week simulation, `tumorBoardScenario.ts` turns a `CaseSummaryData` into a starting board, and `tumorBoardView.ts` holds the drawing maths for the body lenses, the ctDNA chart, the per-mass size chart and the Muller plot
 * **SearchForm**: Handles user input, preset search-term loading, and search execution
 * **ResultsTable**: Displays variants with expandable details
 * **FilterSidebar**: Advanced filtering interface, including actionability controls

@@ -1,26 +1,47 @@
 'use client';
 
-import { useState } from 'react';
-import { Dna, LucideIcon, Microscope, Pill } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Activity, Dna, LucideIcon, Microscope, Pill } from 'lucide-react';
 import MutationHunter from './MutationHunter';
 import TargetMatch from './TargetMatch';
 import CloneControl from './CloneControl';
+import TumorBoardChallenge from './TumorBoardChallenge';
+import { buildScenario } from './tumorBoardScenario';
+import { classifyClinicalRecord } from '@/lib/caseSummary';
+import type { ClinicalState } from '@/lib/useClinicalRecord';
+import type { CrosswalkRow } from '@/cancerFilter/tumorTypeCrosswalk';
 
-type GameId = 'mutation-hunter' | 'target-match' | 'clone-control';
+type GameId = 'mutation-hunter' | 'target-match' | 'clone-control' | 'tumor-board';
 
 const GAMES: { id: GameId; title: string; tagline: string; icon: LucideIcon; accent: string }[] = [
   { id: 'mutation-hunter', title: 'Mutation Hunter', tagline: 'Spot the variant and name its effect on the protein', icon: Dna, accent: 'from-sky-500 to-cyan-400' },
   { id: 'target-match', title: 'Target Match', tagline: 'A memory game pairing alterations with targeted therapies', icon: Pill, accent: 'from-violet-500 to-fuchsia-400' },
   { id: 'clone-control', title: 'Clone Control', tagline: 'Outwit tumor evolution: dose drugs before resistance takes over', icon: Microscope, accent: 'from-rose-500 to-amber-400' },
+  { id: 'tumor-board', title: 'Tumor Board Challenge', tagline: 'Five years of the selected patient\u2019s metastatic disease, a week at a time', icon: Activity, accent: 'from-emerald-500 to-teal-400' },
 ];
 
-// Games for a break between cases; they don't use the selected patient
-export default function GamesView() {
+interface GamesViewProps {
+  // Tumor Board Challenge builds its board from the selected patient; the other three ignore these
+  subjectId: string;
+  clinicalState: ClinicalState;
+  crosswalk: CrosswalkRow[];
+  // False while the Games tab is hidden: the tab stays mounted, so a running clock must stop
+  active: boolean;
+}
+
+// Three games are a break between cases and ignore the selected patient; Tumor Board Challenge is
+// built from it, so it needs the record.
+export default function GamesView({ subjectId, clinicalState, crosswalk, active }: GamesViewProps) {
   const [game, setGame] = useState<GameId>('mutation-hunter');
+
+  const scenario = useMemo(() => {
+    if (clinicalState.status !== 'loaded') return null;
+    return buildScenario(classifyClinicalRecord(clinicalState.record, crosswalk), subjectId);
+  }, [clinicalState, crosswalk, subjectId]);
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {GAMES.map(({ id, title, tagline, icon: Icon, accent }) => {
           const isActive = game === id;
           return (
@@ -48,6 +69,13 @@ export default function GamesView() {
         {game === 'mutation-hunter' && <MutationHunter />}
         {game === 'target-match' && <TargetMatch />}
         {game === 'clone-control' && <CloneControl />}
+        {game === 'tumor-board' && (
+          scenario === null
+            ? <p className="text-sm text-slate-500">Pick a patient with a clinical record to play this one. It builds the board from that patient&rsquo;s cancer, metastases and prior treatment.</p>
+            : 'playable' in scenario
+              ? <p className="text-sm text-slate-500">{scenario.reason}</p>
+              : <TumorBoardChallenge scenario={scenario} active={active} />
+        )}
       </section>
 
       <p className="text-center text-xs text-slate-400">For fun and learning only — not clinical guidance.</p>
