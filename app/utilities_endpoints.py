@@ -50,7 +50,7 @@ def get_feature_coordinates(
 
     if chromosome:
         if gene or transcript or protein:
-            abort(400, "Only one argument can be suuplied")
+            abort(400, "Only one argument can be supplied")
 
         chromosome = chromosome.strip()
 
@@ -76,7 +76,7 @@ def get_feature_coordinates(
 
     if gene:
         if transcript or protein:
-            abort(400, "Only one argument can be suuplied")
+            abort(400, "Only one argument can be supplied")
 
         gene = gene.strip().upper()
 
@@ -113,7 +113,7 @@ def get_feature_coordinates(
 
     if transcript:
         if protein:
-            abort(400, "Only one argument can be suuplied")
+            abort(400, "Only one argument can be supplied")
 
         transcript = transcript.strip().upper()
 

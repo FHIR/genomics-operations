@@ -1348,27 +1348,51 @@ paths:
           schema:
             type: string
             pattern: '^\s*\b(chr|Chr|CHR)([1-9]|1[0-9]|2[0-2]|[XxYyMm])\s*$'
-          example: "chr1"
+          examples:
+            none:
+              summary: "(none)"
+              value: ""
+            example:
+              summary: "chr1"
+              value: "chr1"
         - name: gene
           in: query
           description: Valid entries include an HGNC gene symbol or an HGNC gene ID (optionally prefixed with ‘HGNC:’).
           schema:
             type: string
-          example: "HGNC:5"
+          examples:
+            hgncId:
+              summary: "HGNC:5"
+              value: "HGNC:5"
+            symbol:
+              summary: "BRCA1"
+              value: "BRCA1"
         - name: transcript
           in: query
           description: Valid entries are NCBI transcript reference sequences (starting with ‘NM_’). (Version numbers are ignored - the latest version is always returned).
           schema:
             type: string
             pattern: '^\s*[Nn][Mm]_\d{4,10}(\.)?(\d{1,2})?\s*$'
-          example: "NM_000014.6"
+          examples:
+            none:
+              summary: "(none)"
+              value: ""
+            example:
+              summary: "NM_000014.6"
+              value: "NM_000014.6"
         - name: protein
           in: query
           description: Valid entries are NCBI protein reference sequences (starting with ‘NP_’). (Version numbers are ignored - the latest version is always returned).
           schema:
             type: string
             pattern: '^\s*[Nn][Pp]_\d{4,10}(\.)?(\d{1,2})?\s*$'
-          example: "NP_000005.3"
+          examples:
+            none:
+              summary: "(none)"
+              value: ""
+            example:
+              summary: "NP_000005.3"
+              value: "NP_000005.3"
 
   /utilities/find-the-gene:
     get:
