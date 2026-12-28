@@ -10,6 +10,14 @@
                             {
                                 "coding": [
                                     {
+                                        "code": "GE",
+                                        "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                                    }
+                                ]
+                            },
+                            {
+                                "coding": [
+                                    {
                                         "code": "laboratory",
                                         "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                                     }
@@ -31,7 +39,7 @@
                                     "coding": [
                                         {
                                             "code": "48018-6",
-                                            "display": "Gene studied",
+                                            "display": "Gene studied [ID]",
                                             "system": "http://loinc.org"
                                         }
                                     ]

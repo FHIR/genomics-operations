@@ -9,7 +9,11 @@
                             {
                                 "code": "GE",
                                 "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
-                            },
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
                             {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
@@ -20,7 +24,7 @@
                 "code": {
                     "coding": [
                         {
-                            "code": "molecular-consequences",
+                            "code": "molecular-consequence",
                             "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"
                         }
                     ]
@@ -37,6 +41,12 @@
                             ]
                         },
                         "valueCodeableConcept": {
+                            "coding": [
+                                {
+                                    "code": "NM_178349.2:c.118G>T",
+                                    "system": "http://varnomen.hgvs.org"
+                                }
+                            ],
                             "text": "NM_178349.2:c.118G>T"
                         }
                     },
@@ -45,12 +55,18 @@
                             "coding": [
                                 {
                                     "code": "48005-3",
-                                    "display": "Protein (Amino Acid) Change - pHGVS",
+                                    "display": "Amino acid change (pHGVS)",
                                     "system": "http://loinc.org"
                                 }
                             ]
                         },
                         "valueCodeableConcept": {
+                            "coding": [
+                                {
+                                    "code": "p.Val40Phe",
+                                    "system": "http://varnomen.hgvs.org"
+                                }
+                            ],
                             "text": "p.Val40Phe"
                         }
                     },
@@ -59,7 +75,7 @@
                             "coding": [
                                 {
                                     "code": "51958-7",
-                                    "display": "Reference Transcript",
+                                    "display": "Transcript reference sequence [ID]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -119,6 +135,14 @@
             "name": "variant",
             "resource": {
                 "category": [
+                    {
+                        "coding": [
+                            {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
                     {
                         "coding": [
                             {

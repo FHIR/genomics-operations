@@ -9,7 +9,11 @@
                             {
                                 "code": "GE",
                                 "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
-                            },
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
                             {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
@@ -20,54 +24,12 @@
                 "code": {
                     "coding": [
                         {
-                            "code": "molecular-consequences",
+                            "code": "molecular-consequence",
                             "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"
                         }
                     ]
                 },
                 "component": [
-                    {
-                        "code": {
-                            "coding": [
-                                {
-                                    "code": "48004-6",
-                                    "display": "DNA change (c.HGVS)",
-                                    "system": "http://loinc.org"
-                                }
-                            ]
-                        },
-                        "valueCodeableConcept": {
-                            "text": ""
-                        }
-                    },
-                    {
-                        "code": {
-                            "coding": [
-                                {
-                                    "code": "48005-3",
-                                    "display": "Protein (Amino Acid) Change - pHGVS",
-                                    "system": "http://loinc.org"
-                                }
-                            ]
-                        },
-                        "valueCodeableConcept": {
-                            "text": ""
-                        }
-                    },
-                    {
-                        "code": {
-                            "coding": [
-                                {
-                                    "code": "51958-7",
-                                    "display": "Reference Transcript",
-                                    "system": "http://loinc.org"
-                                }
-                            ]
-                        },
-                        "valueCodeableConcept": {
-                            "text": ""
-                        }
-                    },
                     {
                         "code": {
                             "coding": [
@@ -136,6 +98,14 @@
             "name": "variant",
             "resource": {
                 "category": [
+                    {
+                        "coding": [
+                            {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
                     {
                         "coding": [
                             {

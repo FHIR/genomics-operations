@@ -99,7 +99,7 @@ if count > 0:
                 elif l["code"]["coding"][0]["code"] == "51963-7":
                     medicationCode.append(l["valueCodeableConcept"]["coding"][0]["code"])
                     medicationName.append(l["valueCodeableConcept"]["coding"][0]["display"])
-                elif l["code"]["coding"][0]["code"] == "predicted-therapeutic-implication":
+                elif l["code"]["coding"][0]["code"] in ("therapeutic-implication", "predicted-therapeutic-implication"):
                     implication.append(l["valueCodeableConcept"]["text"])
         elif i["name"] == "genotype":
             # get genotype

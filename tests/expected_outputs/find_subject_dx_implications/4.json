@@ -7,6 +7,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -27,7 +35,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -47,7 +55,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -112,6 +120,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -132,7 +148,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -152,7 +168,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -217,6 +233,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -237,7 +261,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -257,7 +281,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -322,6 +346,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -342,7 +374,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -362,7 +394,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -427,6 +459,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -447,7 +487,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -467,7 +507,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -532,6 +572,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -552,7 +600,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -572,7 +620,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -637,6 +685,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -657,7 +713,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -677,7 +733,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -742,6 +798,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -762,7 +826,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -782,7 +846,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -847,6 +911,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -867,7 +939,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -887,7 +959,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -952,6 +1024,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -972,7 +1052,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -992,7 +1072,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1057,6 +1137,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -1077,7 +1165,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1097,7 +1185,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1162,6 +1250,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -1182,7 +1278,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1202,7 +1298,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1267,6 +1363,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -1287,7 +1391,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1307,7 +1411,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1372,6 +1476,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -1392,7 +1504,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1412,7 +1524,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1477,6 +1589,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -1497,7 +1617,7 @@
                             "coding": [
                                 {
                                     "code": "53037-8",
-                                    "display": "Genetic variation clinical significance",
+                                    "display": "Genetic variation clinical significance [Imp]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1517,7 +1637,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "predicted phenotype",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -1579,6 +1699,14 @@
             "name": "variant",
             "resource": {
                 "category": [
+                    {
+                        "coding": [
+                            {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
                     {
                         "coding": [
                             {
@@ -1739,7 +1867,7 @@
                             "coding": [
                                 {
                                     "code": "92821-8",
-                                    "display": "Population allele frequency",
+                                    "display": "Allelic frequency in Population",
                                     "system": "http://loinc.org"
                                 }
                             ]

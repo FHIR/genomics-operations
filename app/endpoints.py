@@ -546,16 +546,10 @@ def find_subject_haplotypes(
 
         genotype_profiles = []
         for qresult in gene_q:
-            # haplotype_profile = create_haplotype_profile(qresult, subject, "")
             genotype_profile = common.create_genotype_profile(
                 qresult, subject, [])
 
             genotype_profiles.append(genotype_profile)
-
-            # parameter["part"].append({
-            # "name": "haplotype",
-            # "resource": haplotype_profile
-            # })
 
         if genotype_profiles:
             genotype_profiles = sorted(genotype_profiles, key=lambda d: d['id'])

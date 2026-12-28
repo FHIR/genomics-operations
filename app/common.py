@@ -591,7 +591,9 @@ def create_fhir_variant_resource(record, ref_seq, subject):
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/variant"]}
     resource["status"] = "final"
     resource["category"] = [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                                         "code": "laboratory"}]}]
+                                         "code": "laboratory"}]},
+                            {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                                         "code": "GE"}]}]
     resource["code"] = {"coding": [{"system": "http://loinc.org",
                                    "code": "69548-6",
                                     "display": "Genetic variant assessment"}]}
@@ -721,7 +723,7 @@ def create_fhir_variant_resource(record, ref_seq, subject):
         resource["component"].append({"code": {"coding": [{
             "system": "http://loinc.org",
             "code": "92821-8",
-            "display": "Population allele frequency"
+            "display": "Allelic frequency in Population"
         }]},
             "valueQuantity": {"value": record['popAlleleFreq'],
                               "system": "http://unitsofmeasure.org",
@@ -737,7 +739,9 @@ def create_dx_implication_profile(implication, subject, vids):
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/diagnostic-implication"]}
     resource["status"] = "final"
     resource["category"] = [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                                         "code": "laboratory"}]}]
+                                         "code": "laboratory"}]},
+                            {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                                         "code": "GE"}]}]
     resource["code"] = {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
                                    "code": "diagnostic-implication"}]}
     resource["subject"] = {"reference": f"Patient/{subject}"}
@@ -751,20 +755,20 @@ def create_dx_implication_profile(implication, subject, vids):
     if implication['clinicalSignificance'] in CLIN_SIG_TO_CODE.keys():
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "53037-8",
-                                                           "display": "Genetic variation clinical significance"}]},
+                                                           "display": "Genetic variation clinical significance [Imp]"}]},
                                       "valueCodeableConcept": {"coding": [{"system": "http://loinc.org",
                                                                            "code": f"{CLIN_SIG_TO_CODE[implication['clinicalSignificance']]}",
                                                                            "display": f"{implication['clinicalSignificance']}"}]}})
     else:
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "53037-8",
-                                                           "display": "Genetic variation clinical significance"}]},
+                                                           "display": "Genetic variation clinical significance [Imp]"}]},
                                       "valueCodeableConcept": {"text": f"{implication['clinicalSignificance']}"}})
 
     for predicted_phenotype in implication["predictedPhenotype"]:
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "81259-4",
-                                                           "display": "predicted phenotype"}]},
+                                                           "display": "Associated phenotype"}]},
                                       "valueCodeableConcept": {"coding": [{"system": f"{predicted_phenotype['system']}",
                                                                            "code": f"{predicted_phenotype['code']}",
                                                                            "display": f"{predicted_phenotype['display']}"}]}})
@@ -785,9 +789,11 @@ def create_molecular_consequence_profile(molecular_consequence, subject, vids):
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/molecular-consequence"]}
     resource["status"] = "final"
     resource["category"] = [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                                         "code": "laboratory"}, {"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": "GE"}]}]
+                                         "code": "laboratory"}]},
+                            {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                                         "code": "GE"}]}]
     resource["code"] = {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                                   "code": "molecular-consequences"}]}
+                                   "code": "molecular-consequence"}]}
     resource["subject"] = {"reference": f"Patient/{subject}"}
     if len(vids) > 0:
         resource["derivedFrom"] = []
@@ -796,23 +802,28 @@ def create_molecular_consequence_profile(molecular_consequence, subject, vids):
 
     resource["component"] = []
 
-    if 'cHGVS' in molecular_consequence:
+    # Empty values are left out: FHIR doesn't allow empty strings
+    if molecular_consequence.get('cHGVS'):
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "48004-6",
                                                            "display": "DNA change (c.HGVS)"}]},
-                                      "valueCodeableConcept": {"text": f"{molecular_consequence['cHGVS']}"}})
+                                      "valueCodeableConcept": {"coding": [{"system": "http://varnomen.hgvs.org",
+                                                                           "code": f"{molecular_consequence['cHGVS']}"}],
+                                                               "text": f"{molecular_consequence['cHGVS']}"}})
 
-    if 'transcriptRefSeq' in molecular_consequence:
+    if molecular_consequence.get('transcriptRefSeq'):
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "51958-7",
-                                                           "display": "Reference Transcript"}]},
+                                                           "display": "Transcript reference sequence [ID]"}]},
                                       "valueCodeableConcept": {"text": f"{molecular_consequence['transcriptRefSeq']}"}})
 
-    if 'pHGVS' in molecular_consequence:
+    if molecular_consequence.get('pHGVS'):
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "48005-3",
-                                                           "display": "Protein (Amino Acid) Change - pHGVS"}]},
-                                      "valueCodeableConcept": {"text": f"{molecular_consequence['pHGVS']}"}})
+                                                           "display": "Amino acid change (pHGVS)"}]},
+                                      "valueCodeableConcept": {"coding": [{"system": "http://varnomen.hgvs.org",
+                                                                           "code": f"{molecular_consequence['pHGVS']}"}],
+                                                               "text": f"{molecular_consequence['pHGVS']}"}})
 
     for feature_consequence in molecular_consequence["featureConsequence"]:
         resource["component"].append({"code": {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
@@ -848,7 +859,9 @@ def create_tx_implication_profile_civic(implication, subject, vids):
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"]}
     resource["status"] = "final"
     resource["category"] = [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                                         "code": "laboratory"}]}]
+                                         "code": "laboratory"}]},
+                            {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                                         "code": "GE"}]}]
     resource["code"] = {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
                                    "code": "therapeutic-implication"}]}
     resource["subject"] = {"reference": f"Patient/{subject}"}
@@ -862,7 +875,7 @@ def create_tx_implication_profile_civic(implication, subject, vids):
     for ptc in implication['phenotypicTreatmentContext']:
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "81259-4",
-                                                           "display": "phenotypic treatment context"}]},
+                                                           "display": "Associated phenotype"}]},
                                       "valueCodeableConcept": {"coding": [{"system": f"{ptc['system']}",
                                                                            "code": f"{ptc['code']}",
                                                                            "display": f"{ptc['display']}"}]}})
@@ -876,14 +889,14 @@ def create_tx_implication_profile_civic(implication, subject, vids):
     for med in implication['medicationAssessed']:
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "51963-7",
-                                                           "display": "medication-assessed"}]},
+                                                           "display": "Medication assessed [ID]"}]},
                                       "valueCodeableConcept": {"coding": [{"system": f"{med['system']}",
                                                                            "code": f"{med['code']}",
                                                                            "display": f"{med['display']}"}]}})
 
     resource["component"].append({"code": {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                                                       "code": "predicted-therapeutic-implication",
-                                                       "display": "predicted-therapeutic-implication"}]},
+                                                       "code": "therapeutic-implication",
+                                                       "display": "Therapeutic Implication"}]},
                                   "valueCodeableConcept": {"text": implication['predictedImplication']}})
 
     if isinstance(implication.get('expression'), dict) and implication['expression'].get('name'):
@@ -900,7 +913,9 @@ def create_tx_implication_profile_pharmgkb(implication, subject, gids):
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"]}
     resource["status"] = "final"
     resource["category"] = [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                                         "code": "laboratory"}]}]
+                                         "code": "laboratory"}]},
+                            {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                                         "code": "GE"}]}]
     resource["code"] = {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
                                    "code": "therapeutic-implication"}]}
     resource["subject"] = {"reference": f"Patient/{subject}"}
@@ -919,33 +934,15 @@ def create_tx_implication_profile_pharmgkb(implication, subject, gids):
     for med in implication['medicationAssessed']:
         resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                            "code": "51963-7",
-                                                           "display": "medication-assessed"}]},
+                                                           "display": "Medication assessed [ID]"}]},
                                       "valueCodeableConcept": {"coding": [{"system": f"{med['system']}",
                                                                            "code": f"{med['code']}",
                                                                            "display": f"{med['display']}"}]}})
 
     resource["component"].append({"code": {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                                                       "code": "predicted-therapeutic-implication",
-                                                       "display": "predicted-therapeutic-implication"}]},
+                                                       "code": "therapeutic-implication",
+                                                       "display": "Therapeutic Implication"}]},
                                   "valueCodeableConcept": {"text": implication['predictedImplication']}})
-
-    return resource
-
-
-def create_haplotype_profile(haplotype, subject, gid):
-    resource = OrderedDict()
-    resource["resourceType"] = "Observation"
-    resource["id"] = "dv-" + str(haplotype['_id'])
-    resource["meta"] = {"profile": [
-                        "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/haplotype"]}
-    resource["status"] = "final"
-    resource["category"] = [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                                         "code": "laboratory"}]}]
-    resource["code"] = {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                                   "code": "diagnostic-implication"}]}
-    resource["subject"] = {"reference": f"Patient/{subject}"}
-    if gid:
-        resource["derivedFrom"] = [{"reference": f"Observation/{gid}"}]
 
     return resource
 
@@ -958,7 +955,9 @@ def create_genotype_profile(genotype, subject, gids):
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genotype"]}
     resource["status"] = "final"
     resource["category"] = [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                                         "code": "laboratory"}]}]
+                                         "code": "laboratory"}]},
+                            {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                                         "code": "GE"}]}]
     resource["code"] = {"coding": [{"system": "http://loinc.org",
                                     "code": "84413-4",
                                     "display": "Genotype display name"}]}
@@ -974,7 +973,7 @@ def create_genotype_profile(genotype, subject, gids):
     resource["component"] = []
     resource["component"].append({"code": {"coding": [{"system": "http://loinc.org",
                                                        "code": "48018-6",
-                                                       "display": "Gene studied"}]},
+                                                       "display": "Gene studied [ID]"}]},
 
                                   "valueCodeableConcept": {"coding": [{"system": "http://www.genenames.org/geneId",
                                                                        "code": f"{genotype['geneCode']}",
@@ -991,12 +990,14 @@ def create_sequence_phase_relationship(subject, sequence_phase_data):
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/sequence-phase-relationship"]}
     resource["status"] = "final"
     resource["category"] = [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                                         "code": "laboratory"}]}]
+                                         "code": "laboratory"}]},
+                            {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                                         "code": "GE"}]}]
     resource["code"] = {"coding": [{"system": "http://loinc.org",
                                     "code": "82120-7",
                                     "display": "Allelic phase"}]}
     resource["subject"] = {"reference": f"Patient/{subject}"}
-    resource["valueCodeableConcept"] = {"coding": [{"system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/sequence-phase-relationship-cs",
+    resource["valueCodeableConcept"] = {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/sequence-phase-relationship-cs",
                                         "code": sequence_phase_data["phase"],
                                                     "display": sequence_phase_data["phase"]}]}
     resource["derivedFrom"] = [{"reference": f"Observation/dv-{sequence_phase_data['variantID1']}"},

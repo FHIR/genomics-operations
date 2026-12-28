@@ -7,6 +7,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -27,7 +35,7 @@
                             "coding": [
                                 {
                                     "code": "51963-7",
-                                    "display": "medication-assessed",
+                                    "display": "Medication assessed [ID]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -47,7 +55,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "phenotypic treatment context",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -80,8 +88,8 @@
                         "code": {
                             "coding": [
                                 {
-                                    "code": "predicted-therapeutic-implication",
-                                    "display": "predicted-therapeutic-implication",
+                                    "code": "therapeutic-implication",
+                                    "display": "Therapeutic Implication",
                                     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"
                                 }
                             ]
@@ -126,6 +134,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -146,7 +162,7 @@
                             "coding": [
                                 {
                                     "code": "51963-7",
-                                    "display": "medication-assessed",
+                                    "display": "Medication assessed [ID]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -166,7 +182,7 @@
                             "coding": [
                                 {
                                     "code": "51963-7",
-                                    "display": "medication-assessed",
+                                    "display": "Medication assessed [ID]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -186,7 +202,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "phenotypic treatment context",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -219,8 +235,8 @@
                         "code": {
                             "coding": [
                                 {
-                                    "code": "predicted-therapeutic-implication",
-                                    "display": "predicted-therapeutic-implication",
+                                    "code": "therapeutic-implication",
+                                    "display": "Therapeutic Implication",
                                     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"
                                 }
                             ]
@@ -265,6 +281,14 @@
                     {
                         "coding": [
                             {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
+                    {
+                        "coding": [
+                            {
                                 "code": "laboratory",
                                 "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                             }
@@ -285,7 +309,7 @@
                             "coding": [
                                 {
                                     "code": "51963-7",
-                                    "display": "medication-assessed",
+                                    "display": "Medication assessed [ID]",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -305,7 +329,7 @@
                             "coding": [
                                 {
                                     "code": "81259-4",
-                                    "display": "phenotypic treatment context",
+                                    "display": "Associated phenotype",
                                     "system": "http://loinc.org"
                                 }
                             ]
@@ -338,8 +362,8 @@
                         "code": {
                             "coding": [
                                 {
-                                    "code": "predicted-therapeutic-implication",
-                                    "display": "predicted-therapeutic-implication",
+                                    "code": "therapeutic-implication",
+                                    "display": "Therapeutic Implication",
                                     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs"
                                 }
                             ]
@@ -381,6 +405,14 @@
             "name": "variant",
             "resource": {
                 "category": [
+                    {
+                        "coding": [
+                            {
+                                "code": "GE",
+                                "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                            }
+                        ]
+                    },
                     {
                         "coding": [
                             {
@@ -484,7 +516,7 @@
                             "coding": [
                                 {
                                     "code": "92821-8",
-                                    "display": "Population allele frequency",
+                                    "display": "Allelic frequency in Population",
                                     "system": "http://loinc.org"
                                 }
                             ]

@@ -31,6 +31,14 @@
                             {
                                 "coding": [
                                     {
+                                        "code": "GE",
+                                        "system": "http://terminology.hl7.org/CodeSystem/v2-0074"
+                                    }
+                                ]
+                            },
+                            {
+                                "coding": [
+                                    {
                                         "code": "laboratory",
                                         "system": "http://terminology.hl7.org/CodeSystem/observation-category"
                                     }
