@@ -2426,7 +2426,7 @@
         "id": "mtb-l2345-tx-implication-erlotinib-l858r-2023",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -2444,6 +2444,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -2534,8 +2543,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -2557,7 +2566,7 @@
         "id": "mtb-l2345-tx-implication-afatinib-l858r-2023",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -2575,6 +2584,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -2665,8 +2683,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -5578,7 +5596,7 @@
         "id": "mtb-l2345-tx-implication-erlotinib-l858r-2026",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -5596,6 +5614,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -5686,8 +5713,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -5709,7 +5736,7 @@
         "id": "mtb-l2345-tx-implication-afatinib-l858r-2026",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -5727,6 +5754,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -5817,8 +5853,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -5840,7 +5876,7 @@
         "id": "mtb-l2345-tx-implication-osimertinib-t790m",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -5858,6 +5894,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -5948,8 +5993,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -5971,7 +6016,7 @@
         "id": "mtb-l2345-tx-implication-erlotinib-t790m",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -5989,6 +6034,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -6079,8 +6133,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -6102,7 +6156,7 @@
         "id": "mtb-l2345-tx-implication-sotorasib-g12c",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -6120,6 +6174,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -6210,8 +6273,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -6233,7 +6296,7 @@
         "id": "mtb-l2345-tx-implication-gefitinib-g12c",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -6251,6 +6314,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -6341,8 +6413,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -6364,7 +6436,7 @@
         "id": "mtb-l2345-tx-implication-erlotinib-g12a",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -6382,6 +6454,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -6472,8 +6553,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -6495,7 +6576,7 @@
         "id": "mtb-l2345-tx-implication-trametinib-v600e",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -6513,6 +6594,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -6603,8 +6693,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -6626,7 +6716,7 @@
         "id": "mtb-l2345-tx-implication-vemurafenib-v600e",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -6644,6 +6734,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -6734,8 +6833,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },

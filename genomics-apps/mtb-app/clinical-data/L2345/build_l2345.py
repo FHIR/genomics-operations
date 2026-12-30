@@ -317,7 +317,7 @@ def genomic_variant(rid, date, specimen, gene, hgnc, c_hgvs, p_hgvs, consequence
 
 def tx_implication(rid, date, variant, rxcui, drug, implication, evidence, phenotype):
     return add({
-        'resourceType': 'Observation', 'id': rid, 'status': 'final', 'category': obs_cat('laboratory', 'Laboratory'),
+        'resourceType': 'Observation', 'id': rid, 'status': 'final', 'category': LAB_GE,
         'code': cc(GR_TBD, 'therapeutic-implication', 'Therapeutic Implication'), 'subject': PAT,
         'effectiveDateTime': date, 'issued': f'{date}T17:00:00-04:00', 'performer': [PATH],
         'derivedFrom': [variant],
@@ -325,10 +325,10 @@ def tx_implication(rid, date, variant, rxcui, drug, implication, evidence, pheno
             component('81259-4', 'Associated phenotype', phenotype),
             component('93044-6', 'Level of evidence', {'text': evidence}),
             component('51963-7', 'Medication assessed [ID]', cc(RXN, rxcui, drug)),
-            component('predicted-therapeutic-implication', 'Predicted Therapeutic Implication', {'text': implication},
+            component('therapeutic-implication', 'Therapeutic Implication', {'text': implication},
                       system=GR_TBD),
         ],
-    }, ['http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication'])
+    }, ['http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0'])
 
 
 MISSENSE = ('SO:0001583', 'missense_variant')

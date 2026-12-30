@@ -350,7 +350,7 @@ def genomic_variant(rid, gene, hgnc, c_hgvs, p_hgvs, consequence, refseq, spdi, 
 
 def tx_implication(rid, variant, rxcui, drug, implication, evidence):
     return add({
-        'resourceType': 'Observation', 'id': rid, 'status': 'final', 'category': obs_cat('laboratory', 'Laboratory'),
+        'resourceType': 'Observation', 'id': rid, 'status': 'final', 'category': LAB_GE,
         'code': cc(GR_TBD, 'therapeutic-implication', 'Therapeutic Implication'), 'subject': PAT,
         'effectiveDateTime': MOLECULAR_DATE, 'issued': f'{MOLECULAR_DATE}T17:00:00-04:00', 'performer': [PATH],
         'derivedFrom': [variant],
@@ -358,10 +358,10 @@ def tx_implication(rid, variant, rxcui, drug, implication, evidence):
             component('81259-4', 'Associated phenotype', BREAST_CANCER_DOID),
             component('93044-6', 'Level of evidence', {'text': evidence}),
             component('51963-7', 'Medication assessed [ID]', cc(RXN, rxcui, drug)),
-            component('predicted-therapeutic-implication', 'Predicted Therapeutic Implication', {'text': implication},
+            component('therapeutic-implication', 'Therapeutic Implication', {'text': implication},
                       system=GR_TBD),
         ],
-    }, ['http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication'])
+    }, ['http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0'])
 
 
 TP53_VARIANT = genomic_variant('mtb-hcc1143-genomic-variant-tp53-r248q', 'TP53', 'HGNC:11998', 'NM_000546.6:c.743G>A',

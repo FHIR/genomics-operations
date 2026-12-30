@@ -143,3 +143,11 @@ The case's reason for presentation, so the MTB app can show it at the top of the
 **Validation** against `hl7.fhir.us.mcode#4.0.0` (2026-11-20): 0 errors; the referral itself has only the usual benign notes (no narrative, `mtb-demo` tag system unknown).
 
 **Loaded to hapi.fhir.org 2026-11-20**: the ServiceRequest alone was created (nothing else changed), and it comes back through `Patient/$everything`.
+
+## Therapeutic implications moved to Genomics Reporting STU3 (2026-12-28)
+
+3 implications changed (in `build_hcc1143.py`); nothing else in the bundle did. Profile `therapeutic-implication|3.0.0`; the sensitivity/resistance component's code is `therapeutic-implication` (2.0.0: `predicted-therapeutic-implication`); category v2-0074 `GE` added after laboratory.
+
+**Validation** against `hl7.fhir.us.mcode#4.0.0` and `hl7.fhir.uv.genomics-reporting#3.0.0` (2026-12-28): 0 errors.
+
+**Not yet loaded to hapi.fhir.org.**

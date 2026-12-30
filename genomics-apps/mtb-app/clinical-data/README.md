@@ -34,7 +34,7 @@ Conventions:
 - **Tag** every resource `http://elimu.io/fhir/tags#mtb-demo` (`mcode_helpers.add` does this).
 - **A `display` on every coding.** The app shows bare codes otherwise. Use the official display (the validator rejects others).
 - **One coherent timeline.** Dates are shifted into the demo period consistently (`mcode_helpers.shift_dates`); every date in the bundle, including those inside reports' text, must agree.
-- **Validate** against `hl7.fhir.us.mcode#4.0.0` (0 errors expected; known exception: tx.fhir.org rejects frameshift p.HGVS), then load to `https://hapi.fhir.org/baseR4` and record the change in the scenario file.
+- **Validate** against `hl7.fhir.us.mcode#4.0.0` and `hl7.fhir.uv.genomics-reporting#3.0.0` (0 errors expected; known exception: tx.fhir.org rejects frameshift p.HGVS), then load to `https://hapi.fhir.org/baseR4` and record the change in the scenario file.
 - **Build with `mcode_helpers.py`** (`add`, `cc`, `qty`, `ext`, `write_bundle`, `relink`, `shift_dates`).
 
 ### 2.1 Genetic reports
@@ -46,7 +46,7 @@ Each genetic report is a structured report, not text only:
 | Genomics report | `mcode-genomics-report` (DiagnosticReport, LOINC 51969-4, categories Pathology and v2-0074 `GE`) | `result` references the Observations below; `specimen` references the tested specimen; `conclusion` is the lab's summary and must match the structured results exactly |
 | Region studied | `mcode-genomic-region-studied` (LOINC 53041-0) | The genes tested (component 48018-6, `HGNC:` codes). Lets the app tell "tested and negative" from "not tested" |
 | Genomic variant | `mcode-genomic-variant` (LOINC 69548-6, value LA9633-4 Present) | Gene (`HGNC:` form), c.HGVS with MANE transcript, p.HGVS with protein accession, SPDI in 81252-9 (same build as the server data), reference sequence, alleles, coordinate system, start, genomic source class (germline LA6683-2 / somatic LA6684-0), and VAF where the test reports one |
-| Therapeutic implication | Genomics Reporting `therapeutic-implication` | In the server's CIViC shape: phenotype (Disease Ontology), level of evidence (CIViC text, e.g. "B (Clinical evidence)"), drug (RxNorm, capitalized name), predicted implication (CIViC text); `derivedFrom` the variant |
+| Therapeutic implication | Genomics Reporting STU3 `therapeutic-implication\|3.0.0` (categories laboratory and v2-0074 `GE`) | In the server's CIViC shape: phenotype (Disease Ontology), level of evidence (CIViC text, e.g. "B (Clinical evidence)"), drug (RxNorm, capitalized name), therapeutic implication (component `therapeutic-implication`, CIViC text); `derivedFrom` the variant |
 
 - **Which variants a report includes:** the reportable genes (the 228 genes in [Appendix: reportable genes](#appendix-reportable-genes)), as a real panel would report them.
 - **Every implication must have a source.** Use a real CIViC (or label) evidence item and record it in the scenario file. Don't make one up. (HCC1143's FGFR2 pemigatinib implication was made up for the demo.)

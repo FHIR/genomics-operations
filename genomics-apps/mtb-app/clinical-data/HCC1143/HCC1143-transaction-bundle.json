@@ -2864,7 +2864,7 @@
         "id": "mtb-hcc1143-tx-implication-tamoxifen",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -2882,6 +2882,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -2972,8 +2981,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -2995,7 +3004,7 @@
         "id": "mtb-hcc1143-tx-implication-sunitinib",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -3013,6 +3022,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -3103,8 +3121,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
@@ -3126,7 +3144,7 @@
         "id": "mtb-hcc1143-tx-implication-pemigatinib",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication|3.0.0"
           ],
           "tag": [
             {
@@ -3144,6 +3162,15 @@
                 "system": "http://terminology.hl7.org/CodeSystem/observation-category",
                 "code": "laboratory",
                 "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
               }
             ]
           }
@@ -3234,8 +3261,8 @@
               "coding": [
                 {
                   "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
-                  "code": "predicted-therapeutic-implication",
-                  "display": "Predicted Therapeutic Implication"
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
                 }
               ]
             },
