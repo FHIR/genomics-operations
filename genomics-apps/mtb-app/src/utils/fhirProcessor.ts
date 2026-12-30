@@ -84,8 +84,8 @@ export const findComponentValue = (components: Component[], code: string): strin
         return component?.valueCodeableConcept?.text || '';
     }
 
-    // For predicted-therapeutic-implication, check valueCodeableConcept.text first, then fallback to valueString
-    if (code === 'predicted-therapeutic-implication') {
+    // For therapeutic-implication, check valueCodeableConcept.text first, then fallback to valueString
+    if (code === 'therapeutic-implication') {
         return component?.valueCodeableConcept?.text || component?.valueString || '';
     }
 

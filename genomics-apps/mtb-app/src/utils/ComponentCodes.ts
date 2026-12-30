@@ -8,7 +8,7 @@ export const TxComponentCodes = {
     phenotypicContext: '81259-4',
     evidenceLevel: '93044-6',
     medication: '51963-7',
-    therapeuticImplication: 'predicted-therapeutic-implication'
+    therapeuticImplication: 'therapeutic-implication'
 };
 
 export const McComponentCodes = {

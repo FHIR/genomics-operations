@@ -87,6 +87,9 @@
                         "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/molecular-consequence"
                     ]
                 },
+                "method": {
+                    "text": "VEP"
+                },
                 "resourceType": "Observation",
                 "status": "final",
                 "subject": {

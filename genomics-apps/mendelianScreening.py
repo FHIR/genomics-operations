@@ -315,13 +315,12 @@ def fetch_variants(subject, gene):
                         allelic_state = "-"
                         pop_allele_freq = None
                         for comp in j["resource"]["component"]:
-                            if comp["code"]["coding"][0]["display"] ==\
-                               "Discrete genetic variant":
+                            code = comp["code"]["coding"][0]["code"]
+                            if code == "81252-9":  # Discrete genetic variant
                                 variant_name = comp["valueCodeableConcept"]["coding"][0]["display"]
-                            elif comp["code"]["coding"][0]["display"] == "Allelic state":
+                            elif code == "53034-5":  # Allelic state
                                 allelic_state = comp["valueCodeableConcept"]["coding"][0]["display"]
-                            elif comp["code"]["coding"][0]["display"] ==\
-                                    "Population allele frequency":
+                            elif code == "92821-8":  # Population allele frequency
                                 pop_allele_freq = comp["valueQuantity"]["value"]
                         variants.append({
                             "Gene": gene,
@@ -455,8 +454,7 @@ def fetch_clinical_significance(subject, gene):
                 components = param["resource"]["component"]
                 clinical_sig = None
                 for component in components:
-                    if component["code"]["coding"][0]["display"] == \
-                       "Genetic variation clinical significance":
+                    if component["code"]["coding"][0]["code"] == "53037-8":  # Clinical significance
                         if "coding" in component["valueCodeableConcept"]:
                             clinical_sig = component["valueCodeableConcept"]["coding"][0]["display"]
                         else:
